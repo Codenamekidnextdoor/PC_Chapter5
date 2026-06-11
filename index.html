@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMS3008A · Chapter 5 · MPI Study Notes</title>
+<style>
+:root{--bg:#0d1117;--surf:#161b22;--surf2:#1e2736;--border:#30363d;--blue:#58a6ff;--blue2:#79c0ff;--green:#56d364;--yellow:#e3b341;--orange:#f0883e;--red:#ff7b72;--purple:#bc8cff;--cyan:#76e3ea;--text:#e6edf3;--muted:#8b949e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.75}
+/* NAV */
+.nav{position:sticky;top:0;background:rgba(13,17,23,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:99;padding:8px 20px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nav-brand{color:var(--blue);font-weight:800;font-size:13px;margin-right:10px;white-space:nowrap}
+.nav a{color:var(--muted);text-decoration:none;font-size:11.5px;padding:4px 9px;border-radius:20px;transition:all .2s;white-space:nowrap}
+.nav a:hover{background:var(--surf2);color:var(--blue)}
+/* LAYOUT */
+.wrap{max-width:1100px;margin:0 auto;padding:32px 24px 100px}
+/* HERO */
+.hero{background:linear-gradient(135deg,#0d1117 0%,#1a1f3a 50%,#0d1117 100%);border:1px solid var(--border);border-radius:16px;padding:36px 40px;margin-bottom:40px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:250px;height:250px;background:radial-gradient(circle,rgba(88,166,255,.08) 0%,transparent 70%)}
+.hero h1{font-size:2.4rem;font-weight:900;background:linear-gradient(90deg,var(--blue),var(--purple),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2}
+.hero-sub{color:var(--muted);margin-top:8px;font-size:1rem}
+.hero-tags{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.tag{padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.tag-blue{background:rgba(88,166,255,.12);color:var(--blue);border:1px solid rgba(88,166,255,.25)}
+.tag-green{background:rgba(86,211,100,.12);color:var(--green);border:1px solid rgba(86,211,100,.25)}
+.tag-purple{background:rgba(188,140,255,.12);color:var(--purple);border:1px solid rgba(188,140,255,.25)}
+/* SECTION */
+h2{font-size:1.55rem;font-weight:800;color:var(--blue2);margin:44px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:12px}
+.sec-num{background:linear-gradient(135deg,var(--blue),var(--purple));color:#000;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+h3{font-size:1.15rem;font-weight:700;color:var(--yellow);margin:26px 0 10px}
+h4{font-size:1rem;font-weight:600;color:var(--orange);margin:18px 0 8px}
+p{margin-bottom:12px}
+ul,ol{margin:8px 0 14px 22px}
+li{margin-bottom:5px}
+strong{color:var(--blue2)}
+/* CODE */
+pre{background:#010409;border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:8px;padding:16px 20px;overflow-x:auto;margin:12px 0;font-size:13px;line-height:1.65}
+code{font-family:'Cascadia Code','Fira Code',Consolas,monospace}
+:not(pre)>code{background:var(--surf2);border:1px solid var(--border);border-radius:3px;padding:1px 6px;font-size:12.5px;color:var(--cyan)}
+.kw{color:var(--red)}
+.fn{color:var(--blue)}
+.ty{color:var(--purple)}
+.st{color:var(--green)}
+.cm{color:var(--muted);font-style:italic}
+.nm{color:var(--orange)}
+/* CARDS */
+.card{background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin:14px 0}
+.card-blue{border-left:4px solid var(--blue)}
+.card-green{border-left:4px solid var(--green)}
+.card-yellow{border-left:4px solid var(--yellow)}
+.card-red{border-left:4px solid var(--red)}
+.card-purple{border-left:4px solid var(--purple)}
+.card-cyan{border-left:4px solid var(--cyan)}
+/* CALLOUTS */
+.warn{background:rgba(240,136,62,.07);border:1px solid rgba(240,136,62,.3);border-radius:8px;padding:12px 16px;margin:12px 0}
+.warn::before{content:"⚠️ "}
+.tip{background:rgba(86,211,100,.07);border:1px solid rgba(86,211,100,.3);border-radius:8px;padding:12px 16px;margin:12px 0}
+.tip::before{content:"💡 "}
+.note{background:rgba(88,166,255,.07);border:1px solid rgba(88,166,255,.3);border-radius:8px;padding:12px 16px;margin:12px 0}
+.note::before{content:"📌 "}
+/* MNEMONIC */
+.mnem{background:linear-gradient(135deg,rgba(188,140,255,.06),rgba(88,166,255,.06));border:1px solid rgba(188,140,255,.3);border-radius:12px;padding:16px 20px;margin:14px 0}
+.mnem-title{color:var(--purple);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+.mnem-body{font-size:14px;line-height:1.8}
+.big{font-size:1.4em;font-weight:900;color:var(--purple)}
+/* EXAMPLES */
+.ex{background:var(--surf2);border:1px solid var(--border);border-radius:12px;margin:20px 0;overflow:hidden}
+.ex-head{background:var(--surf);border-bottom:1px solid var(--border);padding:11px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ex-badge{background:var(--orange);color:#000;font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px;white-space:nowrap}
+.ex-title{font-weight:700;color:var(--text);font-size:14px}
+.ex-body{padding:18px 20px}
+.ex-body pre{margin:8px 0}
+/* FUNCTION SIGNATURE */
+.fsig{background:#010409;border:1px solid rgba(88,166,255,.25);border-radius:8px;padding:14px 18px;margin:10px 0;font-family:'Cascadia Code',Consolas,monospace;font-size:13px}
+/* TABLES */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+th{background:var(--surf2);color:var(--blue2);padding:10px 13px;text-align:left;border:1px solid var(--border);font-weight:700}
+td{padding:9px 13px;border:1px solid var(--border)}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+tr:hover td{background:rgba(88,166,255,.04)}
+/* DIAGRAM */
+.diag{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0;overflow-x:auto}
+.diag-title{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+/* DIVIDER */
+hr{border:none;border-top:1px solid var(--border);margin:44px 0}
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-brand">Ch.5 · MPI</span>
+  <a href="#s1">Basics</a>
+  <a href="#s2">Send/Recv</a>
+  <a href="#s3">Examples</a>
+  <a href="#s4">Deadlocks</a>
+  <a href="#s5">Non-blocking</a>
+  <a href="#s6">Trapezoid</a>
+  <a href="#s7">Collective</a>
+  <a href="#s8">More Ops</a>
+  <a href="#s9">Sorting</a>
+  <a href="#s10">Derived Types</a>
+</nav>
+
+<div class="wrap">
+
+<div class="hero">
+  <h1>Chapter 5: Distributed Memory Programming using MPI</h1>
+  <p class="hero-sub">COMS3008A · Parallel Computing · Wits · Complete Notes — Every Example, Every Function</p>
+  <div class="hero-tags">
+    <span class="tag tag-blue">MPI Basics</span>
+    <span class="tag tag-blue">Point-to-Point</span>
+    <span class="tag tag-green">Collective Ops</span>
+    <span class="tag tag-green">Non-blocking</span>
+    <span class="tag tag-purple">Derived Datatypes</span>
+    <span class="tag tag-purple">Parallel Sorting</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     §1  MPI BASICS
+     ══════════════════════════════════════════════ -->
+<h2 id="s1"><span class="sec-num">1</span> Message Passing Model &amp; MPI Fundamentals</h2>
+
+<h3>The Hardware Model</h3>
+<p>Distributed-memory systems: each process has its <strong>own private memory</strong>. No sharing. Processes communicate only by <strong>explicitly sending and receiving messages</strong> over a network.</p>
+
+<div class="card card-blue">
+  <h4 style="margin-top:0">What is MPI?</h4>
+  <ul>
+    <li><strong>MPI = Message Passing Interface</strong> — a <em>library specification</em>, not a language</li>
+    <li>Written in C, C++, or Fortran; add MPI calls where needed</li>
+    <li>For communication among processes with <strong>separate address spaces</strong></li>
+    <li>Inter-process comms = synchronisation + data movement between address spaces</li>
+    <li>Works on parallel computers, clusters, and heterogeneous networks</li>
+    <li>MPI is <strong>NOT</strong> a compiler, language, or specific product</li>
+  </ul>
+</div>
+
+<div class="grid2">
+  <div class="card card-yellow">
+    <h4 style="margin-top:0">MPI Versions</h4>
+    <table>
+      <tr><th>Version</th><th>Year</th></tr>
+      <tr><td>MPI-1</td><td>1994 — point-to-point, collectives, datatypes</td></tr>
+      <tr><td>MPI-2</td><td>1997 — extended features</td></tr>
+      <tr><td>MPI-3</td><td>2012 — new features</td></tr>
+      <tr><td>MPI-4</td><td>2021 — latest</td></tr>
+    </table>
+  </div>
+  <div class="card card-green">
+    <h4 style="margin-top:0">Implementations</h4>
+    <ul>
+      <li><strong>MPICH</strong> — widely portable, open-source</li>
+      <li><strong>OpenMPI</strong> — also very common</li>
+    </ul>
+    <p>Install on Ubuntu:</p>
+    <pre style="margin:4px 0;font-size:12px"><code>sudo apt-get install libmpich-dev
+sudo apt-get install libopenmpi-dev</code></pre>
+  </div>
+</div>
+
+<h3>The 6 Minimal MPI Functions — Every Program Needs These</h3>
+
+<div class="card card-green">
+  <table>
+    <tr><th>Function</th><th>Purpose</th><th>When</th></tr>
+    <tr><td><code>MPI_Init(&amp;argc, &amp;argv)</code></td><td>Initialise MPI — sets up everything</td><td>FIRST call always</td></tr>
+    <tr><td><code>MPI_Finalize()</code></td><td>Shut down MPI — release resources</td><td>LAST call always</td></tr>
+    <tr><td><code>MPI_Comm_size(comm, &amp;size)</code></td><td>How many total processes?</td><td>After Init</td></tr>
+    <tr><td><code>MPI_Comm_rank(comm, &amp;rank)</code></td><td>What is MY rank (0 to size-1)?</td><td>After Init</td></tr>
+    <tr><td><code>MPI_Send(...)</code></td><td>Send a message (blocking)</td><td>Any time</td></tr>
+    <tr><td><code>MPI_Recv(...)</code></td><td>Receive a message (blocking)</td><td>Any time</td></tr>
+  </table>
+</div>
+
+<div class="mnem">
+  <div class="mnem-title">🧠 Mnemonic — "I Feel So Ready, Send, Receive" (I F S R S R)</div>
+  <div class="mnem-body">
+    <span class="big">I</span>nit →
+    <span class="big">F</span>inalize →
+    <span class="big">S</span>ize →
+    <span class="big">R</span>ank →
+    <span class="big">S</span>end →
+    <span class="big">R</span>ecv
+  </div>
+</div>
+
+<h3>Communicators — the Communication Domain</h3>
+<ul>
+  <li><code>MPI_Comm</code> = a communicator = a group of processes that can talk to each other</li>
+  <li><code>MPI_COMM_WORLD</code> = the default = includes ALL processes the user started</li>
+  <li>Every MPI communication function takes a communicator as an argument</li>
+  <li>A process can belong to <strong>multiple</strong> communicators simultaneously</li>
+  <li>Rank is <strong>per-communicator</strong>: same process can have rank 2 in one comm and rank 0 in another</li>
+</ul>
+
+<h3>Compiling and Running MPI Programs</h3>
+<pre><code><span class="cm"># Compile with the MPI wrapper (handles all MPI headers/libs automatically)</span>
+mpicc hello.c -o hello          <span class="cm"># C</span>
+mpicxx hello.cpp -o hello       <span class="cm"># C++</span>
+mpicc hello.c -o hello -lm      <span class="cm"># Link math library too</span>
+
+<span class="cm"># Run — these two are equivalent:</span>
+mpiexec -n 8 ./hello            <span class="cm"># 8 processes on local node</span>
+mpirun -np 8 ./hello
+
+<span class="cm"># Run on multiple nodes (e.g. 4 nodes × 4 cores each = 16 procs)</span>
+mpiexec -hosts h1:4,h2:4,h3:4,h4:4 -n 16 ./hello
+mpiexec -hosts h1,h2,h3,h4 -n 16 ./hello   <span class="cm"># round-robin assignment</span></code></pre>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE — Hello World</span>
+    <span class="ex-title">The canonical first MPI program — every process prints its rank</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">#include</span> <span class="st">&lt;mpi.h&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">int</span> argc, <span class="kw">char</span> *argv[]) {
+    <span class="kw">int</span> num_procs, myrank;
+
+    <span class="fn">MPI_Init</span>(&amp;argc, &amp;argv);                        <span class="cm">// ALWAYS first</span>
+    <span class="fn">MPI_Comm_size</span>(MPI_COMM_WORLD, &amp;num_procs);    <span class="cm">// total processes</span>
+    <span class="fn">MPI_Comm_rank</span>(MPI_COMM_WORLD, &amp;myrank);       <span class="cm">// my index</span>
+
+    <span class="fn">printf</span>(<span class="st">"From process %d out of %d, Hello World!\n"</span>, myrank, num_procs);
+
+    <span class="fn">MPI_Finalize</span>();                                <span class="cm">// ALWAYS last</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</code></pre>
+    <div class="note">Each process runs its <strong>own independent copy</strong> of this program. With 4 processes: you see 4 lines printed, order is non-deterministic. All 4 get different values of <code>myrank</code> (0,1,2,3) but the same <code>num_procs</code> (4).</div>
+    <p>Quick rank/size snippet used everywhere:</p>
+<pre><code><span class="kw">int</span> id, p;
+<span class="fn">MPI_Comm_rank</span>(MPI_COMM_WORLD, &amp;id);  <span class="cm">// my rank</span>
+<span class="fn">MPI_Comm_size</span>(MPI_COMM_WORLD, &amp;p);   <span class="cm">// total processes</span></code></pre>
+  </div>
+</div>
+
+<h3>Timing: MPI_Wtime &amp; MPI_Wtick</h3>
+<div class="fsig">
+<span class="kw">double</span> <span class="fn">MPI_Wtime</span>()  <span class="cm">// returns elapsed wall-clock seconds since some fixed point in the past</span>
+<span class="kw">double</span> <span class="fn">MPI_Wtick</span>()  <span class="cm">// returns the resolution (precision) of MPI_Wtime in seconds</span>
+</div>
+<pre><code><span class="kw">double</span> start = <span class="fn">MPI_Wtime</span>();
+<span class="cm">/* ... do work ... */</span>
+<span class="kw">double</span> elapsed = <span class="fn">MPI_Wtime</span>() - start;
+<span class="fn">printf</span>(<span class="st">"Time: %.6f seconds\n"</span>, elapsed);</code></pre>
+
+<hr>
+
+<!-- ══════════════════════════════════════════════
+     §2  BLOCKING SEND / RECV
+     ══════════════════════════════════════════════ -->
+<h2 id="s2"><span class="sec-num">2</span> Data Communication — Blocking Send &amp; Receive</h2>
+
+<h3>Communication Requires Matching Information</h3>
+<div class="grid2">
+  <div class="card card-blue">
+    <strong>Sender must know:</strong>
+    <ul>
+      <li>The receiver's rank (<code>dest</code>)</li>
+      <li>Number of elements (<code>count</code>)</li>
+      <li>Type of elements (<code>datatype</code>)</li>
+      <li>User-defined tag (<code>tag</code>)</li>
+    </ul>
+  </div>
+  <div class="card card-green">
+    <strong>Receiver must know:</strong>
+    <ul>
+      <li>The sender's rank (<code>source</code>)</li>
+      <li>Max elements to accept (<code>count</code>)</li>
+      <li>Type of elements (<code>datatype</code>)</li>
+      <li>Expected tag (<code>tag</code>)</li>
+    </ul>
+  </div>
+</div>
+
+<h3>MPI_Send — Blocking Send</h3>
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Send</span>(<span class="kw">void</span> *buf,          <span class="cm">// pointer to data to send</span>
+            <span class="kw">int</span> count,           <span class="cm">// number of elements</span>
+            MPI_Datatype datatype, <span class="cm">// type of each element</span>
+            <span class="kw">int</span> dest,            <span class="cm">// rank of destination process</span>
+            <span class="kw">int</span> tag,             <span class="cm">// user-defined message label</span>
+            MPI_Comm comm)         <span class="cm">// communicator</span>
+</div>
+<p><strong>Blocking means:</strong> returns only when the send buffer can safely be reused (data delivered to system). The message may not yet have been received by the destination.</p>
+
+<h3>MPI_Recv — Blocking Receive</h3>
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Recv</span>(<span class="kw">void</span> *buf,          <span class="cm">// buffer to store incoming data</span>
+            <span class="kw">int</span> count,           <span class="cm">// max elements to receive (buffer capacity)</span>
+            MPI_Datatype datatype,
+            <span class="kw">int</span> source,          <span class="cm">// expected sender rank, or MPI_ANY_SOURCE</span>
+            <span class="kw">int</span> tag,             <span class="cm">// expected tag, or MPI_ANY_TAG</span>
+            MPI_Comm comm,
+            MPI_Status *status)    <span class="cm">// info about received msg, or MPI_STATUS_IGNORE</span>
+</div>
+<p><strong>Blocking means:</strong> waits until a matching message has arrived and is in the buffer, ready to use.</p>
+
+<div class="card card-yellow">
+  <h4 style="margin-top:0">Message Matching — ALL 4 must match:</h4>
+  <p>source rank + tag + datatype + communicator</p>
+  <ul>
+    <li>Only the <strong>receiver</strong> can use wildcards: <code>MPI_ANY_SOURCE</code>, <code>MPI_ANY_TAG</code></li>
+    <li>The sender must always specify an exact rank and a non-negative tag</li>
+    <li>Received data length must be ≤ the count specified in MPI_Recv</li>
+  </ul>
+</div>
+
+<h3>MPI_Status — Inspecting Received Messages</h3>
+<pre><code><span class="kw">typedef struct</span> MPI_Status {
+    <span class="kw">int</span> MPI_SOURCE;   <span class="cm">// who sent it</span>
+    <span class="kw">int</span> MPI_TAG;      <span class="cm">// what tag</span>
+    <span class="kw">int</span> MPI_ERROR;    <span class="cm">// error code</span>
+};
+<span class="cm">// Use MPI_STATUS_IGNORE if you don't need this info</span>
+
+<span class="cm">// Get the actual count of elements received:</span>
+<span class="fn">MPI_Get_count</span>(&amp;status, MPI_INT, &amp;count);</code></pre>
+
+<h3>MPI Datatypes Mapping</h3>
+<table>
+  <tr><th>MPI Type</th><th>C Type</th><th>MPI Type</th><th>C Type</th></tr>
+  <tr><td><code>MPI_CHAR</code></td><td>signed char</td><td><code>MPI_FLOAT</code></td><td>float</td></tr>
+  <tr><td><code>MPI_SHORT</code></td><td>signed short</td><td><code>MPI_DOUBLE</code></td><td>double</td></tr>
+  <tr><td><code>MPI_INT</code></td><td>signed int</td><td><code>MPI_LONG_DOUBLE</code></td><td>long double</td></tr>
+  <tr><td><code>MPI_LONG</code></td><td>signed long</td><td><code>MPI_UNSIGNED</code></td><td>unsigned int</td></tr>
+</table>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE — Simple Send/Recv</span>
+    <span class="ex-title">Process 0 sends 100 integers to Process 1</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">#include</span> <span class="st">&lt;mpi.h&gt;</span>
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">int</span> argc, <span class="kw">char</span> **argv) {
+    <span class="kw">int</span> rank, data[<span class="nm">100</span>];
+    <span class="fn">MPI_Init</span>(&amp;argc, &amp;argv);
+    <span class="fn">MPI_Comm_rank</span>(MPI_COMM_WORLD, &amp;rank);
+
+    <span class="kw">if</span> (rank == <span class="nm">0</span>)
+        <span class="fn">MPI_Send</span>(data, <span class="nm">100</span>, MPI_INT, <span class="nm">1</span>, <span class="nm">0</span>, MPI_COMM_WORLD);
+    <span class="kw">else if</span> (rank == <span class="nm">1</span>)
+        <span class="fn">MPI_Recv</span>(data, <span class="nm">100</span>, MPI_INT, <span class="nm">0</span>, <span class="nm">0</span>, MPI_COMM_WORLD,
+                 MPI_STATUS_IGNORE);   <span class="cm">// don't need status info</span>
+
+    <span class="fn">MPI_Finalize</span>();
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</code></pre>
+  </div>
+</div>
+
+<h3>Simple Reduction Program (Listing 5.5)</h3>
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE — Listing 5.5</span>
+    <span class="ex-title">Process 0 broadcasts n, each process computes n×2, then all reduce with SUM</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">#include</span> <span class="st">"mpi.h"</span>
+<span class="kw">#include</span> <span class="st">&lt;stdio.h&gt;</span>
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">int</span> argc, <span class="kw">char</span> **argv) {
+    <span class="kw">int</span> n, numprocs, myrank, myval, sum;
+    <span class="fn">MPI_Init</span>(&amp;argc, &amp;argv);
+    <span class="fn">MPI_Comm_size</span>(MPI_COMM_WORLD, &amp;numprocs);
+    <span class="fn">MPI_Comm_rank</span>(MPI_COMM_WORLD, &amp;myrank);
+
+    <span class="kw">if</span> (myrank == <span class="nm">0</span>) {
+        <span class="fn">printf</span>(<span class="st">"Enter number to broadcast: (0 quits) "</span>);
+        <span class="fn">scanf</span>(<span class="st">"%d"</span>, &amp;n);        <span class="cm">// only process 0 reads stdin</span>
+    }
+    <span class="fn">MPI_Bcast</span>(&amp;n, <span class="nm">1</span>, MPI_INT, <span class="nm">0</span>, MPI_COMM_WORLD); <span class="cm">// send n to ALL</span>
+
+    myval = n * <span class="nm">2</span>;           <span class="cm">// each process computes its value</span>
+
+    <span class="fn">MPI_Reduce</span>(&amp;myval, &amp;sum, <span class="nm">1</span>, MPI_INT, MPI_SUM, <span class="nm">0</span>, MPI_COMM_WORLD);
+    <span class="cm">// sum = myval_0 + myval_1 + ... + myval_(numprocs-1) = n*2*numprocs</span>
+
+    <span class="kw">if</span> (myrank == <span class="nm">0</span>)
+        <span class="fn">printf</span>(<span class="st">"Sum = %d\n"</span>, sum);
+    <span class="fn">MPI_Finalize</span>();
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</code></pre>
+  </div>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════════════════════════
+     §3  EXAMPLES 5.3.1 & 5.3.2
+     ══════════════════════════════════════════════ -->
+<h2 id="s3"><span class="sec-num">3</span> Section 5.3 Examples — Token Ring &amp; Sieve</h2>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.3.1</span>
+    <span class="ex-title">Token Ring — pass a message around n processes in a circle</span>
+  </div>
+  <div class="ex-body">
+    <p><strong>Problem:</strong> n processes in a ring. Process 0 sends "Hello!" to 1; 1 passes to 2; ... last process sends back to 0.</p>
+    <p>Each process needs to know: <code>prev = (myrank - 1 + nprocs) % nprocs</code> and <code>next = (myrank + 1) % nprocs</code></p>
+    <div class="warn">
+      <strong>Listing 5.1 — BAD implementation (causes garbled output):</strong><br>
+      Every process sends first, then receives. Process 0 has no token loaded in non-0 processes before they send. This is unsafe — all processes race to send simultaneously.
+    </div>
+<pre><code><span class="cm">// ❌ LISTING 5.1 — BAD: causes garbled tokens</span>
+<span class="kw">if</span> (myrank == <span class="nm">0</span>) <span class="fn">strcpy</span>(token, <span class="st">"Hello!"</span>);
+<span class="fn">MPI_Send</span>(token, MSG_SZ, MPI_CHAR, next, tag, MPI_COMM_WORLD);
+<span class="fn">MPI_Recv</span>(token, MSG_SZ, MPI_CHAR, prev, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+<span class="fn">printf</span>(<span class="st">"Process %d received token %s from %d.\n"</span>, myrank, token, prev);</code></pre>
+    <p><strong>Garbled output sample:</strong></p>
+<pre><code><span class="cm">Process 1 received token Hello! from process 0.   ← OK
+Process 7 received token hR???^ from process 6.   ← GARBLED
+Process 0 received token h?p??^ from process 7.   ← GARBLED</span></code></pre>
+    <div class="tip">
+      <strong>Listing 5.3 — CORRECT: Process 0 sends first; all others RECEIVE first, then send.</strong><br>
+      This breaks the deadlock. Process 0 injects the token; everyone else receives before forwarding.
+    </div>
+<pre><code><span class="cm">// ✅ LISTING 5.3 — CORRECT token ring</span>
+<span class="kw">if</span> (myrank == <span class="nm">0</span>) {
+    <span class="fn">strcpy</span>(token, <span class="st">"Hello World!"</span>);
+    <span class="fn">MPI_Send</span>(token, MSG_SZ, MPI_CHAR, next, tag, MPI_COMM_WORLD);  <span class="cm">// send first</span>
+    <span class="fn">MPI_Recv</span>(token, MSG_SZ, MPI_CHAR, prev, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    <span class="fn">printf</span>(<span class="st">"Process %d received token %s from process %d.\n"</span>, myrank, token, prev);
+} <span class="kw">else</span> {
+    <span class="fn">MPI_Recv</span>(token, MSG_SZ, MPI_CHAR, prev, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE); <span class="cm">// recv FIRST</span>
+    <span class="fn">MPI_Send</span>(token, MSG_SZ, MPI_CHAR, next, tag, MPI_COMM_WORLD);  <span class="cm">// then send</span>
+    <span class="fn">printf</span>(<span class="st">"Process %d received token %s from process %d.\n"</span>, myrank, token, prev);
+}</code></pre>
+    <p><strong>Correct output (8 processes):</strong></p>
+<pre><code><span class="st">Process 1 received token Hello World! from process 0.
+Process 2 received token Hello World! from process 1.
+Process 3 received token Hello World! from process 2.
+Process 4 received token Hello World! from process 3.
+Process 5 received token Hello World! from process 4.
+Process 6 received token Hello World! from process 5.
+Process 7 received token Hello World! from process 6.
+Process 0 received token Hello World! from process 7.</span></code></pre>
+  </div>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.3.2</span>
+    <span class="ex-title">Sieve of Eratosthenes — find all primes from 2 to n</span>
+  </div>
+  <div class="ex-body">
+    <h4>Serial Algorithm:</h4>
+    <ol>
+      <li>Create list 2, 3, 4, …, n — nothing marked</li>
+      <li>Set k = 2 (first unmarked)</li>
+      <li>Repeat until k² &gt; n: (a) mark all multiples of k between k² and n; (b) find next unmarked &gt; k, set k</li>
+      <li>Unmarked numbers are primes</li>
+    </ol>
+    <h4>Step-by-step example (range 2–60):</h4>
+    <table>
+      <tr><th>After k=2</th><td>2 3 5 7 9 11 13 15 17 19 21 23 25 27 29 31 33 35 37 39 41 43 45 47 49 51 53 55 57 59</td></tr>
+      <tr><th>After k=3</th><td>2 3 5 7 11 13 17 19 23 25 29 31 35 37 41 43 47 49 53 55 59</td></tr>
+      <tr><th>After k=5</th><td>2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 49 53 59</td></tr>
+      <tr><th>After k=7 ✓</th><td>2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 ← final primes (7²=49&gt;√60)</td></tr>
+    </table>
+    <h4>Parallel Strategy:</h4>
+    <ul>
+      <li>Key computation is step 3(a) — mark multiples → <strong>data decomposition</strong></li>
+      <li>Block decomposition: process i handles indices ⌊i·n/p⌋ to ⌊(i+1)·n/p⌋ − 1</li>
+      <li>Step 3(b) needs: 1 <strong>reduction</strong> (find next k) + 1 <strong>broadcast</strong> (send k to all)</li>
+      <li>Simplification: assume n/p &gt; √n → process 0 always finds next k → only broadcast needed</li>
+    </ul>
+  </div>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════════════════════════
+     §4  DEADLOCKS
+     ══════════════════════════════════════════════ -->
+<h2 id="s4"><span class="sec-num">4</span> Point-to-Point — Deadlocks &amp; Safe Patterns</h2>
+
+<h3>Sources of Deadlock in MPI</h3>
+<ul>
+  <li>Sending a large message when receive buffer is too small → sender waits forever</li>
+  <li>Two processes both try to Send to each other before either Receives → circular wait</li>
+</ul>
+
+<div class="card card-red">
+  <h4 style="margin-top:0">The Classic Deadlock Pattern (Table 5.8)</h4>
+  <table>
+    <tr><th>Process 0</th><th>Process 1</th></tr>
+    <tr><td>Send(to 1)</td><td>Send(to 0)</td></tr>
+    <tr><td>Recv(from 1)</td><td>Recv(from 0)</td></tr>
+  </table>
+  <p style="margin-top:8px">Both processes try to send first. If the message is large enough to fill the system buffer, <strong>neither can proceed</strong> — deadlock!</p>
+</div>
+
+<div class="card card-green">
+  <h4 style="margin-top:0">Fixed Pattern — Stagger (Table 5.9)</h4>
+  <table>
+    <tr><th>Process 0</th><th>Process 1</th></tr>
+    <tr><td>Send(to 1)</td><td><strong>Recv(from 0)</strong></td></tr>
+    <tr><td>Recv(from 1)</td><td>Send(to 0)</td></tr>
+  </table>
+  <p style="margin-top:8px">Process 0 sends while Process 1 receives — no circular wait. P0's send completes, P1's recv completes, then swap.</p>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.6.1</span>
+    <span class="ex-title">Reversed-tag receive — P0 sends tag 1 then tag 2; P1 receives tag 2 then tag 1</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">int</span> a[<span class="nm">10</span>], b[<span class="nm">10</span>], myrank;
+<span class="fn">MPI_Comm_rank</span>(MPI_COMM_WORLD, &amp;myrank);
+
+<span class="kw">if</span> (myrank == <span class="nm">0</span>) {
+    <span class="fn">MPI_Send</span>(a, <span class="nm">10</span>, MPI_INT, <span class="nm">1</span>, <span class="nm">1</span>, MPI_COMM_WORLD);  <span class="cm">// tag = 1</span>
+    <span class="fn">MPI_Send</span>(b, <span class="nm">10</span>, MPI_INT, <span class="nm">1</span>, <span class="nm">2</span>, MPI_COMM_WORLD);  <span class="cm">// tag = 2</span>
+} <span class="kw">else if</span> (myrank == <span class="nm">1</span>) {
+    <span class="fn">MPI_Recv</span>(b, <span class="nm">10</span>, MPI_INT, <span class="nm">0</span>, <span class="nm">2</span>, MPI_COMM_WORLD, MPI_STATUS_IGNORE);  <span class="cm">// recv tag 2 first</span>
+    <span class="fn">MPI_Recv</span>(a, <span class="nm">10</span>, MPI_INT, <span class="nm">0</span>, <span class="nm">1</span>, MPI_COMM_WORLD, MPI_STATUS_IGNORE);  <span class="cm">// then tag 1</span>
+}</code></pre>
+    <p>This works because MPI buffers messages: tag=1 message waits in system buffer while tag=2 is received first. Tags let you control order.</p>
+  </div>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.6.2</span>
+    <span class="ex-title">Ring send-receive — potential deadlock with large messages (Listing 5.7)</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="cm">// ⚠️ POTENTIALLY UNSAFE — all send before any recv</span>
+<span class="fn">MPI_Comm_size</span>(MPI_COMM_WORLD, &amp;npes);
+<span class="fn">MPI_Comm_rank</span>(MPI_COMM_WORLD, &amp;myrank);
+
+<span class="fn">MPI_Send</span>(a, <span class="nm">10</span>, MPI_INT, (myrank+<span class="nm">1</span>)%npes, <span class="nm">1</span>, MPI_COMM_WORLD);
+<span class="fn">MPI_Recv</span>(b, <span class="nm">10</span>, MPI_INT, (myrank-<span class="nm">1</span>+npes)%npes, <span class="nm">1</span>, MPI_COMM_WORLD, MPI_STATUS_IGNORE);</code></pre>
+    <p>Safe for small messages (fit in system buffer), but can deadlock with large messages.</p>
+  </div>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.6.3</span>
+    <span class="ex-title">Breaking deadlock with even/odd staggering (Listing 5.8)</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="cm">// ✅ SAFE — even ranks send first, odd ranks receive first</span>
+<span class="kw">if</span> (myrank % <span class="nm">2</span> == <span class="nm">0</span>) {          <span class="cm">// EVEN: send then recv</span>
+    <span class="fn">MPI_Send</span>(a, <span class="nm">10</span>, MPI_INT, (myrank+<span class="nm">1</span>)%npes, <span class="nm">1</span>, MPI_COMM_WORLD);
+    <span class="fn">MPI_Recv</span>(b, <span class="nm">10</span>, MPI_INT, (myrank-<span class="nm">1</span>+npes)%npes, <span class="nm">1</span>,
+             MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+} <span class="kw">else</span> {                        <span class="cm">// ODD: recv first, then send</span>
+    <span class="fn">MPI_Recv</span>(b, <span class="nm">10</span>, MPI_INT, (myrank-<span class="nm">1</span>+npes)%npes, <span class="nm">1</span>,
+             MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    <span class="fn">MPI_Send</span>(a, <span class="nm">10</span>, MPI_INT, (myrank+<span class="nm">1</span>)%npes, <span class="nm">1</span>, MPI_COMM_WORLD);
+}</code></pre>
+    <p>Even-rank processes act as "senders" and odd-rank act as "receivers" first. This breaks the circular dependency.</p>
+  </div>
+</div>
+
+<h3>MPI_Sendrecv — Atomic Send+Receive (Always Safe)</h3>
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Sendrecv</span>(
+    <span class="kw">void</span> *sendbuf, <span class="kw">int</span> sendcount, MPI_Datatype sendtype, <span class="kw">int</span> dest, <span class="kw">int</span> sendtag,
+    <span class="kw">void</span> *recvbuf, <span class="kw">int</span> recvcount, MPI_Datatype recvtype, <span class="kw">int</span> source, <span class="kw">int</span> recvtag,
+    MPI_Comm comm, MPI_Status *status)
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.6.4</span>
+    <span class="ex-title">Fix Example 5.6.2 using MPI_Sendrecv — always safe</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="cm">// ✅ MPI handles the simultaneous send+recv internally — no deadlock possible</span>
+<span class="fn">MPI_Sendrecv</span>(a, <span class="nm">10</span>, MPI_INT, (myrank+<span class="nm">1</span>)%npes, <span class="nm">1</span>,
+             b, <span class="nm">10</span>, MPI_INT, (myrank-<span class="nm">1</span>+npes)%npes, <span class="nm">1</span>,
+             MPI_COMM_WORLD, &amp;status);</code></pre>
+  </div>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════════════════════════
+     §5  NON-BLOCKING
+     ══════════════════════════════════════════════ -->
+<h2 id="s5"><span class="sec-num">5</span> Non-blocking Communications</h2>
+
+<div class="card card-blue">
+  <table>
+    <tr><th></th><th>Blocking (MPI_Send / MPI_Recv)</th><th>Non-blocking (MPI_Isend / MPI_Irecv)</th></tr>
+    <tr><td><strong>Returns when?</strong></td><td>Buffer safe / data arrived</td><td>Immediately — operation "requested"</td></tr>
+    <tr><td><strong>Buffer safe immediately?</strong></td><td>YES</td><td>NO — must MPI_Wait first</td></tr>
+    <tr><td><strong>Use case</strong></td><td>Simplicity</td><td>Overlap computation with communication</td></tr>
+    <tr><td><strong>Extra param</strong></td><td>status</td><td>request handle (MPI_Request)</td></tr>
+  </table>
+</div>
+
+<div class="mnem">
+  <div class="mnem-title">🧠 Mnemonic — "I" prefix = Immediate (returns without waiting)</div>
+  <div class="mnem-body">
+    <code>MPI_<span class="big">I</span>send</code> — Immediate send (fire and forget, must Wait later)<br>
+    <code>MPI_<span class="big">I</span>recv</code> — Immediate receive (sets up the receive, must Wait for data)
+  </div>
+</div>
+
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Isend</span>(<span class="kw">void</span> *buf, <span class="kw">int</span> count, MPI_Datatype type, <span class="kw">int</span> dest, <span class="kw">int</span> tag, MPI_Comm comm, MPI_Request *request)
+<span class="kw">int</span> <span class="fn">MPI_Irecv</span>(<span class="kw">void</span> *buf, <span class="kw">int</span> count, MPI_Datatype type, <span class="kw">int</span> source, <span class="kw">int</span> tag, MPI_Comm comm, MPI_Request *request)
+
+<span class="cm">// Check if done (non-blocking check): sets flag=1 if complete</span>
+<span class="kw">int</span> <span class="fn">MPI_Test</span>(MPI_Request *request, <span class="kw">int</span> *flag, MPI_Status *status)
+
+<span class="cm">// Wait until done (blocking check):</span>
+<span class="kw">int</span> <span class="fn">MPI_Wait</span>(MPI_Request *request, MPI_Status *status)
+</div>
+
+<h3>Waiting for Multiple Operations</h3>
+<table>
+  <tr><th>Function</th><th>Waits for</th></tr>
+  <tr><td><code>MPI_Waitall(count, reqs[], stats[])</code></td><td>ALL of them to complete</td></tr>
+  <tr><td><code>MPI_Waitany(count, reqs[], &amp;index, &amp;status)</code></td><td>ANY ONE to complete; returns which one</td></tr>
+  <tr><td><code>MPI_Waitsome(incount, reqs[], &amp;outcount, indices[], stats[])</code></td><td>At least ONE to complete; returns how many</td></tr>
+  <tr><td><code>MPI_Testall(count, reqs[], &amp;flag, stats[])</code></td><td>Non-blocking; flag=true only if ALL done</td></tr>
+</table>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.6.5</span>
+    <span class="ex-title">MPI_Irecv + MPI_Test — do work while waiting for data to arrive</span>
+  </div>
+  <div class="ex-body">
+<pre><code>MPI_Request request; MPI_Status status;
+<span class="kw">int</span> flag = <span class="nm">0</span>;
+
+right = (myid + <span class="nm">1</span>) % numprocs;
+left  = (myid - <span class="nm">1</span> + numprocs) % numprocs;
+
+<span class="cm">// Post a non-blocking receive — returns IMMEDIATELY, data may not have arrived yet</span>
+<span class="fn">MPI_Irecv</span>(buffer1, <span class="nm">10</span>, MPI_INT, left, <span class="nm">123</span>, MPI_COMM_WORLD, &amp;request);
+
+<span class="cm">// Do a blocking send while the receive is "in flight"</span>
+<span class="fn">MPI_Send</span>(buffer2, <span class="nm">10</span>, MPI_INT, right, <span class="nm">123</span>, MPI_COMM_WORLD);
+
+<span class="cm">// Poll — do useful computation while waiting for buffer1 to arrive</span>
+<span class="fn">MPI_Test</span>(&amp;request, &amp;flag, &amp;status);
+<span class="kw">while</span> (!flag) {
+    <span class="cm">/* Do useful computation here! */</span>
+    <span class="fn">MPI_Test</span>(&amp;request, &amp;flag, &amp;status);
+}
+<span class="cm">// Now buffer1 is safe to use</span></code></pre>
+  </div>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.6.6</span>
+    <span class="ex-title">MPI_Waitall — post 4 non-blocking ops at once, then wait for all</span>
+  </div>
+  <div class="ex-body">
+<pre><code>MPI_Request reqs[<span class="nm">4</span>]; MPI_Status stats[<span class="nm">4</span>];
+<span class="kw">int</span> buf[<span class="nm">2</span>], tag1=<span class="nm">1</span>, tag2=<span class="nm">2</span>;
+
+prev = (rank == <span class="nm">0</span>) ? numtasks-<span class="nm">1</span> : rank-<span class="nm">1</span>;
+next = (rank == numtasks-<span class="nm">1</span>) ? <span class="nm">0</span> : rank+<span class="nm">1</span>;
+
+<span class="cm">// Post all 4 non-blocking operations simultaneously — no ordering constraint</span>
+<span class="fn">MPI_Irecv</span>(&amp;buf[<span class="nm">0</span>], <span class="nm">1</span>, MPI_INT, prev, tag1, MPI_COMM_WORLD, &amp;reqs[<span class="nm">0</span>]);  <span class="cm">// recv from left</span>
+<span class="fn">MPI_Irecv</span>(&amp;buf[<span class="nm">1</span>], <span class="nm">1</span>, MPI_INT, next, tag2, MPI_COMM_WORLD, &amp;reqs[<span class="nm">1</span>]);  <span class="cm">// recv from right</span>
+<span class="fn">MPI_Isend</span>(&amp;rank, <span class="nm">1</span>, MPI_INT, prev, tag2, MPI_COMM_WORLD, &amp;reqs[<span class="nm">2</span>]);     <span class="cm">// send left my rank</span>
+<span class="fn">MPI_Isend</span>(&amp;rank, <span class="nm">1</span>, MPI_INT, next, tag1, MPI_COMM_WORLD, &amp;reqs[<span class="nm">3</span>]);     <span class="cm">// send right my rank</span>
+
+<span class="fn">MPI_Waitall</span>(<span class="nm">4</span>, reqs, stats);  <span class="cm">// block until ALL 4 complete</span></code></pre>
+    <p>This is deadlock-free: by posting all receives before waiting, MPI can match sends and receives freely.</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════════════════════════
+     §6  TRAPEZOIDAL RULE
+     ══════════════════════════════════════════════ -->
+<h2 id="s6"><span class="sec-num">6</span> Key Example: Trapezoidal Rule (Example 5.6.7)</h2>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.6.7 — COMPLETE</span>
+    <span class="ex-title">Numerical Integration using the Trapezoidal Rule — parallel MPI implementation</span>
+  </div>
+  <div class="ex-body">
+    <h4>Mathematics:</h4>
+    <div class="card card-purple" style="font-family:monospace;font-size:14px">
+      Area of one trapezoid = (h/2) × (f(xᵢ) + f(xᵢ₊₁)) &nbsp;&nbsp; where h = (b−a)/N<br>
+      Total area ≈ h × [ (f(a)+f(b))/2 + Σᵢ₌₁ᴺ⁻¹ f(a + i×h) ]
+    </div>
+
+    <!-- SVG diagram: trapezoid rule -->
+    <div class="diag">
+      <div class="diag-title">Figure 5.1 — Trapezoidal Rule Approximation</div>
+      <svg viewBox="0 0 560 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0,0 8,3 0,6" fill="#8b949e"/>
+          </marker>
+        </defs>
+        <!-- axes -->
+        <line x1="50" y1="170" x2="510" y2="170" stroke="#8b949e" stroke-width="1.5" marker-end="url(#ah)"/>
+        <line x1="50" y1="10"  x2="50"  y2="175" stroke="#8b949e" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="515" y="174" fill="#8b949e" font-size="12" font-family="monospace">x</text>
+        <text x="34"  y="14"  fill="#8b949e" font-size="12" font-family="monospace">y</text>
+        <!-- curve -->
+        <path d="M 70 145 C 130 80, 220 50, 310 65 S 420 100 470 88" stroke="#58a6ff" stroke-width="2.5" fill="none"/>
+        <!-- trapezoids shaded -->
+        <polygon points="70,170 70,145 170,103 170,170" fill="rgba(88,166,255,0.14)" stroke="#58a6ff" stroke-width="1"/>
+        <polygon points="170,170 170,103 270,60 270,170" fill="rgba(88,166,255,0.11)" stroke="#58a6ff" stroke-width="1"/>
+        <polygon points="270,170 270,60 370,70 370,170" fill="rgba(88,166,255,0.14)" stroke="#58a6ff" stroke-width="1"/>
+        <polygon points="370,170 370,70 470,88 470,170" fill="rgba(88,166,255,0.11)" stroke="#58a6ff" stroke-width="1"/>
+        <!-- x labels -->
+        <text x="65"  y="185" fill="#8b949e" font-size="11" font-family="monospace">a=x₀</text>
+        <text x="162" y="185" fill="#8b949e" font-size="11" font-family="monospace">x₁</text>
+        <text x="262" y="185" fill="#8b949e" font-size="11" font-family="monospace">x₂</text>
+        <text x="362" y="185" fill="#8b949e" font-size="11" font-family="monospace">x₃</text>
+        <text x="462" y="185" fill="#8b949e" font-size="11" font-family="monospace">b=x₄</text>
+        <!-- h label -->
+        <line x1="70" y1="174" x2="170" y2="174" stroke="#e3b341" stroke-width="1.5"/>
+        <line x1="70" y1="168" x2="70"  y2="180" stroke="#e3b341" stroke-width="1"/>
+        <line x1="170" y1="168" x2="170" y2="180" stroke="#e3b341" stroke-width="1"/>
+        <text x="107" y="194" fill="#e3b341" font-size="11" font-family="monospace">← h →</text>
+        <!-- f(x) label -->
+        <text x="150" y="40" fill="#56d364" font-size="13" font-family="monospace" font-weight="bold">y = f(x)</text>
+        <!-- vertical dashed lines for f values -->
+        <line x1="70" y1="145" x2="70" y2="170" stroke="#56d364" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="27" y="148" fill="#56d364" font-size="10" font-family="monospace">f(x₀)</text>
+        <!-- area label -->
+        <text x="195" y="130" fill="#79c0ff" font-size="11" font-family="monospace">Shaded area</text>
+        <text x="195" y="143" fill="#79c0ff" font-size="11" font-family="monospace">≈ ∫f(x)dx</text>
+      </svg>
+    </div>
+
+    <h4>Serial pseudo-code:</h4>
+<pre><code>h = (b-a)/N;
+approx = (f(a) + f(b)) / <span class="nm">2.0</span>;
+<span class="kw">for</span>(i=<span class="nm">1</span>; i &lt;= N-<span class="nm">1</span>; i++) {
+    x_i = a + i * h;
+    approx += f(x_i);
+}
+approx = h * approx;</code></pre>
+
+    <h4>Parallel Design — 4 Steps:</h4>
+    <ol>
+      <li><strong>Partition:</strong> divide N trapezoids among comm_sz processes. Each gets <code>local_n = N/comm_sz</code></li>
+      <li><strong>Identify comms:</strong> send a, b, N to all (broadcast). Collect local integrals at P0 (reduce)</li>
+      <li><strong>Aggregate:</strong> each process computes its local integral independently</li>
+      <li><strong>Map:</strong> P0 prints final total</li>
+    </ol>
+
+    <h4>Parallel pseudo-code (Listing 5.10):</h4>
+<pre><code>h        = (b - a) / n;
+local_n  = n / comm_sz;                     <span class="cm">// each process handles local_n trapezoids</span>
+local_a  = a + my_rank * local_n * h;       <span class="cm">// my sub-interval start</span>
+local_b  = local_a + local_n * h;           <span class="cm">// my sub-interval end</span>
+local_integral = Trap(local_a, local_b, local_n, h);
+
+<span class="kw">if</span> (my_rank != <span class="nm">0</span>)
+    Send local_integral to process <span class="nm">0</span>;
+<span class="kw">else</span> {
+    total_integral = local_integral;
+    <span class="kw">for</span> (proc = <span class="nm">1</span>; proc &lt; comm_sz; proc++) {
+        Receive local_integral from proc;
+        total_integral += local_integral;
+    }
+}
+<span class="kw">if</span> (my_rank == <span class="nm">0</span>) print result;</code></pre>
+
+    <h4>Point-to-point version — sending a, b, n (Listing 5.11):</h4>
+<pre><code><span class="kw">if</span> (my_rank == <span class="nm">0</span>) {
+    <span class="kw">for</span> (dest = <span class="nm">1</span>; dest &lt; comm_sz; dest++) {
+        <span class="fn">MPI_Send</span>(a_p, <span class="nm">1</span>, MPI_DOUBLE, dest, <span class="nm">0</span>, MPI_COMM_WORLD);
+        <span class="fn">MPI_Send</span>(b_p, <span class="nm">1</span>, MPI_DOUBLE, dest, <span class="nm">0</span>, MPI_COMM_WORLD);
+        <span class="fn">MPI_Send</span>(n_p, <span class="nm">1</span>, MPI_INT,    dest, <span class="nm">0</span>, MPI_COMM_WORLD);
+    }
+} <span class="kw">else</span> {
+    <span class="fn">MPI_Recv</span>(a_p, <span class="nm">1</span>, MPI_DOUBLE, <span class="nm">0</span>, <span class="nm">0</span>, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    <span class="fn">MPI_Recv</span>(b_p, <span class="nm">1</span>, MPI_DOUBLE, <span class="nm">0</span>, <span class="nm">0</span>, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    <span class="fn">MPI_Recv</span>(n_p, <span class="nm">1</span>, MPI_INT,    <span class="nm">0</span>, <span class="nm">0</span>, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+}</code></pre>
+
+    <h4>Point-to-point version — collecting results (Listing 5.13):</h4>
+<pre><code><span class="kw">if</span> (my_rank != <span class="nm">0</span>) {
+    <span class="fn">MPI_Send</span>(&amp;local_int, <span class="nm">1</span>, MPI_DOUBLE, <span class="nm">0</span>, <span class="nm">0</span>, MPI_COMM_WORLD);
+} <span class="kw">else</span> {
+    total_int = local_int;
+    <span class="kw">for</span> (source = <span class="nm">1</span>; source &lt; comm_sz; source++) {
+        <span class="fn">MPI_Recv</span>(&amp;local_int, <span class="nm">1</span>, MPI_DOUBLE, source, <span class="nm">0</span>,
+                 MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        total_int += local_int;
+    }
+}</code></pre>
+
+    <h4>✅ Better: Replace with collective operations!</h4>
+<pre><code><span class="cm">// Replace all those Send/Recv loops with just TWO collective calls:</span>
+<span class="fn">MPI_Bcast</span>(&amp;a, <span class="nm">1</span>, MPI_DOUBLE, <span class="nm">0</span>, MPI_COMM_WORLD);
+<span class="fn">MPI_Bcast</span>(&amp;b, <span class="nm">1</span>, MPI_DOUBLE, <span class="nm">0</span>, MPI_COMM_WORLD);
+<span class="fn">MPI_Bcast</span>(&amp;n, <span class="nm">1</span>, MPI_INT,    <span class="nm">0</span>, MPI_COMM_WORLD);
+
+<span class="cm">/* ... each process computes local_integral ... */</span>
+
+<span class="fn">MPI_Reduce</span>(&amp;local_integral, &amp;total_integral, <span class="nm">1</span>,
+           MPI_DOUBLE, MPI_SUM, <span class="nm">0</span>, MPI_COMM_WORLD);</code></pre>
+
+    <div class="tip">For f(x) = 4/(1+x²) with a=0, b=1, N=10⁶:<br>
+    <code>mpiexec -n 4 ./mpi_trapezoid 0.0 1.0 1000000</code><br>
+    Output: <code>≈ 3.141592653589597</code> — this is π!</div>
+
+    <h4>I/O Rules in MPI:</h4>
+    <ul>
+      <li>All processes have access to <strong>stdout and stderr</strong> — print order is non-deterministic</li>
+      <li>Only <strong>process 0</strong> typically has stdin — use scanf in P0, then Bcast to others</li>
+    </ul>
+  </div>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════════════════════════
+     §7  COLLECTIVE COMMUNICATIONS
+     ══════════════════════════════════════════════ -->
+<h2 id="s7"><span class="sec-num">7</span> Collective Communications</h2>
+
+<div class="card card-blue">
+  <h4 style="margin-top:0">The 3 Golden Rules of Collective Ops:</h4>
+  <ol>
+    <li><strong>ALL processes in the communicator MUST call the same collective function</strong></li>
+    <li><strong>No tags</strong> — matching is by call order within the communicator</li>
+    <li>All collective operations are <strong>blocking</strong></li>
+  </ol>
+  <p style="margin-top:8px"><strong>Three classes:</strong> Data Movement | Collective Computation | Synchronisation (Barrier)</p>
+</div>
+
+<div class="mnem">
+  <div class="mnem-title">🧠 Mnemonic — "BRASS GAB" (Barrier, Reduce, Allreduce, Scatter, Scan, Gather, Allgather, Bcast)</div>
+  <div class="mnem-body">
+    <span class="big">B</span>cast · <span class="big">R</span>educe · <span class="big">A</span>llreduce · <span class="big">S</span>catter · <span class="big">S</span>can · <span class="big">G</span>ather · <span class="big">A</span>llgather · <span class="big">B</span>arrier<br>
+    (+ Alltoall, Scatterv, Gatherv variants)
+  </div>
+</div>
+
+<h3>MPI_Bcast — One-to-All Broadcast</h3>
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Bcast</span>(<span class="kw">void</span> *buf, <span class="kw">int</span> count, MPI_Datatype type, <span class="kw">int</span> source, MPI_Comm comm)
+</div>
+
+<!-- SVG: Bcast diagram -->
+<div class="diag">
+  <div class="diag-title">Figure 5.2 — MPI_Bcast: root sends same data to everyone</div>
+  <svg viewBox="0 0 520 120" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a1" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0,0 8,3 0,6" fill="#58a6ff"/></marker>
+    </defs>
+    <!-- before -->
+    <rect x="10" y="20" width="75" height="28" rx="5" fill="#1e2736" stroke="#58a6ff" stroke-width="2"/>
+    <text x="47" y="38" fill="#58a6ff" font-size="11" text-anchor="middle" font-family="monospace">P0: [DATA]</text>
+    <rect x="10" y="58" width="75" height="28" rx="5" fill="#1e2736" stroke="#30363d"/>
+    <text x="47" y="76" fill="#8b949e" font-size="11" text-anchor="middle" font-family="monospace">P1: [ ]</text>
+    <rect x="10" y="90" width="75" height="28" rx="5" fill="#1e2736" stroke="#30363d"/>
+    <text x="47" y="108" fill="#8b949e" font-size="11" text-anchor="middle" font-family="monospace">P2: [ ]</text>
+    <!-- arrow -->
+    <text x="155" y="68" fill="#e3b341" font-size="28" text-anchor="middle">→</text>
+    <text x="155" y="82" fill="#e3b341" font-size="10" text-anchor="middle">MPI_Bcast</text>
+    <!-- after -->
+    <rect x="220" y="20" width="75" height="28" rx="5" fill="#1e2736" stroke="#56d364" stroke-width="2"/>
+    <text x="257" y="38" fill="#56d364" font-size="11" text-anchor="middle" font-family="monospace">P0: [DATA]</text>
+    <rect x="220" y="58" width="75" height="28" rx="5" fill="#1e2736" stroke="#56d364" stroke-width="2"/>
+    <text x="257" y="76" fill="#56d364" font-size="11" text-anchor="middle" font-family="monospace">P1: [DATA]</text>
+    <rect x="220" y="90" width="75" height="28" rx="5" fill="#1e2736" stroke="#56d364" stroke-width="2"/>
+    <text x="257" y="108" fill="#56d364" font-size="11" text-anchor="middle" font-family="monospace">P2: [DATA]</text>
+    <text x="350" y="55" fill="#8b949e" font-size="12" font-family="monospace">All processes get</text>
+    <text x="350" y="72" fill="#8b949e" font-size="12" font-family="monospace">the same data</text>
+  </svg>
+</div>
+
+<h3>MPI_Reduce — All-to-One Reduction</h3>
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Reduce</span>(<span class="kw">void</span> *sendbuf, <span class="kw">void</span> *recvbuf, <span class="kw">int</span> count,
+             MPI_Datatype type, MPI_Op op, <span class="kw">int</span> target, MPI_Comm comm)
+</div>
+
+<!-- SVG: Reduce diagram -->
+<div class="diag">
+  <div class="diag-title">Figure 5.3 — MPI_Reduce: combine data from all, result goes to root only</div>
+  <svg viewBox="0 0 520 110" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="10" width="70" height="25" rx="4" fill="#1e2736" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="45" y="27" fill="#58a6ff" font-size="11" text-anchor="middle" font-family="monospace">P0: 1</text>
+    <rect x="10" y="42" width="70" height="25" rx="4" fill="#1e2736" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="45" y="59" fill="#58a6ff" font-size="11" text-anchor="middle" font-family="monospace">P1: 2</text>
+    <rect x="10" y="74" width="70" height="25" rx="4" fill="#1e2736" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="45" y="91" fill="#58a6ff" font-size="11" text-anchor="middle" font-family="monospace">P2: 3</text>
+    <text x="135" y="58" fill="#e3b341" font-size="24" text-anchor="middle">→</text>
+    <text x="135" y="75" fill="#e3b341" font-size="9" text-anchor="middle">MPI_SUM</text>
+    <rect x="185" y="30" width="90" height="25" rx="4" fill="#1e2736" stroke="#56d364" stroke-width="2"/>
+    <text x="230" y="47" fill="#56d364" font-size="11" text-anchor="middle" font-family="monospace">P0: 1+2+3=6</text>
+    <rect x="185" y="62" width="70" height="25" rx="4" fill="#1e2736" stroke="#30363d"/>
+    <text x="220" y="79" fill="#8b949e" font-size="11" text-anchor="middle" font-family="monospace">P1: ???</text>
+    <text x="310" y="45" fill="#ff7b72" font-size="11" font-family="monospace">← only root</text>
+    <text x="310" y="59" fill="#ff7b72" font-size="11" font-family="monospace">   gets result!</text>
+  </svg>
+</div>
+
+<div class="card card-red">
+  <h4 style="margin-top:0">⚠️ EXAM TRAP — Understanding MPI_Reduce call ordering (Table 5.10)</h4>
+  <table>
+    <tr><th>Time</th><th>Process 0</th><th>Process 1</th><th>Process 2</th></tr>
+    <tr><td>0</td><td>a=1; c=2;</td><td>a=1; c=2;</td><td>a=1; c=2;</td></tr>
+    <tr><td>1</td><td>Reduce(&amp;a, &amp;b, ...)</td><td>Reduce(&amp;c, &amp;d, ...)</td><td>Reduce(&amp;a, &amp;b, ...)</td></tr>
+    <tr><td>2</td><td>Reduce(&amp;c, &amp;d, ...)</td><td>Reduce(&amp;a, &amp;b, ...)</td><td>Reduce(&amp;c, &amp;d, ...)</td></tr>
+  </table>
+  <p style="margin-top:10px">First Reduce call: P0 sends a=1, P1 sends c=2, P2 sends a=1 → b = 1+2+1 = <strong>4</strong></p>
+  <p>Second Reduce call: P0 sends c=2, P1 sends a=1, P2 sends c=2 → d = 2+1+2 = <strong>5</strong></p>
+  <p style="margin-top:8px"><strong>Key insight:</strong> The ORDER of calls determines matching — P1's first call matches with P0's and P2's first calls. Each process's call order must align!</p>
+  <p><code>MPI_Reduce(&amp;x, &amp;x, ...)</code> — using same buffer for send AND receive = <strong>undefined behavior!</strong></p>
+</div>
+
+<h3>Reduction Operators</h3>
+<table>
+  <tr><th>Op</th><th>Meaning</th><th>Op</th><th>Meaning</th></tr>
+  <tr><td><code>MPI_SUM</code></td><td>Sum</td><td><code>MPI_PROD</code></td><td>Product</td></tr>
+  <tr><td><code>MPI_MAX</code></td><td>Maximum</td><td><code>MPI_MIN</code></td><td>Minimum</td></tr>
+  <tr><td><code>MPI_LAND</code></td><td>Logical AND</td><td><code>MPI_LOR</code></td><td>Logical OR</td></tr>
+  <tr><td><code>MPI_BAND</code></td><td>Bitwise AND</td><td><code>MPI_BOR</code></td><td>Bitwise OR</td></tr>
+  <tr><td><code>MPI_LXOR</code></td><td>Logical XOR</td><td><code>MPI_BXOR</code></td><td>Bitwise XOR</td></tr>
+  <tr><td><code>MPI_MAXLOC</code></td><td>Max + location</td><td><code>MPI_MINLOC</code></td><td>Min + location</td></tr>
+</table>
+
+<h3>MPI_Allreduce — All-to-All Reduction (everyone gets result)</h3>
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Allreduce</span>(<span class="kw">void</span> *sendbuf, <span class="kw">void</span> *recvbuf, <span class="kw">int</span> count,
+               MPI_Datatype type, MPI_Op op, MPI_Comm comm)
+<span class="cm">// Equivalent to MPI_Reduce + MPI_Bcast but more efficient</span>
+<span class="cm">// No target/root argument — all processes receive result</span>
+</div>
+
+<!-- SVG: Scatter/Gather -->
+<div class="diag">
+  <div class="diag-title">Figure 5.6 / 5.7 — MPI_Scatter (distribute) vs MPI_Gather (collect) — reverse operations</div>
+  <svg viewBox="0 0 520 130" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <!-- Scatter -->
+    <text x="110" y="14" fill="#8b949e" font-size="11" text-anchor="middle" font-family="monospace">MPI_Scatter</text>
+    <rect x="25" y="20" width="130" height="22" rx="4" fill="#1e2736" stroke="#58a6ff" stroke-width="2"/>
+    <text x="90" y="35" fill="#58a6ff" font-size="10" text-anchor="middle" font-family="monospace">P0: [A0|A1|A2|A3]</text>
+    <text x="90" y="60" fill="#e3b341" font-size="18" text-anchor="middle">↓</text>
+    <rect x="10"  y="70" width="42" height="22" rx="4" fill="#1e2736" stroke="#56d364" stroke-width="1.5"/>
+    <text x="31"  y="85" fill="#56d364" font-size="10" text-anchor="middle" font-family="monospace">P0:A0</text>
+    <rect x="57"  y="70" width="42" height="22" rx="4" fill="#1e2736" stroke="#56d364" stroke-width="1.5"/>
+    <text x="78"  y="85" fill="#56d364" font-size="10" text-anchor="middle" font-family="monospace">P1:A1</text>
+    <rect x="104" y="70" width="42" height="22" rx="4" fill="#1e2736" stroke="#56d364" stroke-width="1.5"/>
+    <text x="125" y="85" fill="#56d364" font-size="10" text-anchor="middle" font-family="monospace">P2:A2</text>
+    <rect x="151" y="70" width="42" height="22" rx="4" fill="#1e2736" stroke="#56d364" stroke-width="1.5"/>
+    <text x="172" y="85" fill="#56d364" font-size="10" text-anchor="middle" font-family="monospace">P3:A3</text>
+    <text x="90" y="112" fill="#8b949e" font-size="9" text-anchor="middle" font-family="monospace">root sends each proc a unique chunk</text>
+    <!-- divider -->
+    <line x1="210" y1="10" x2="210" y2="120" stroke="#30363d" stroke-width="1" stroke-dasharray="4,3"/>
+    <!-- Gather -->
+    <text x="370" y="14" fill="#8b949e" font-size="11" text-anchor="middle" font-family="monospace">MPI_Gather (reverse)</text>
+    <rect x="268" y="10" width="42" height="22" rx="4" fill="#1e2736" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="289" y="25" fill="#58a6ff" font-size="10" text-anchor="middle" font-family="monospace">P0:A0</text>
+    <rect x="315" y="10" width="42" height="22" rx="4" fill="#1e2736" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="336" y="25" fill="#58a6ff" font-size="10" text-anchor="middle" font-family="monospace">P1:A1</text>
+    <rect x="362" y="10" width="42" height="22" rx="4" fill="#1e2736" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="383" y="25" fill="#58a6ff" font-size="10" text-anchor="middle" font-family="monospace">P2:A2</text>
+    <rect x="409" y="10" width="42" height="22" rx="4" fill="#1e2736" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="430" y="25" fill="#58a6ff" font-size="10" text-anchor="middle" font-family="monospace">P3:A3</text>
+    <text x="365" y="52" fill="#e3b341" font-size="18" text-anchor="middle">↓</text>
+    <rect x="280" y="60" width="150" height="22" rx="4" fill="#1e2736" stroke="#56d364" stroke-width="2"/>
+    <text x="355" y="75" fill="#56d364" font-size="10" text-anchor="middle" font-family="monospace">P0: [A0|A1|A2|A3]</text>
+    <text x="355" y="110" fill="#8b949e" font-size="9" text-anchor="middle" font-family="monospace">all send to root; root assembles</text>
+  </svg>
+</div>
+
+<h3>Collective Function Signatures — Quick Reference</h3>
+<div class="fsig">
+<span class="cm">// Scatter: root sends sendcount elements to each process (distinct chunks)</span>
+<span class="kw">int</span> <span class="fn">MPI_Scatter</span>(<span class="kw">void</span> *sendbuf, <span class="kw">int</span> sendcount, MPI_Datatype sendtype,
+              <span class="kw">void</span> *recvbuf, <span class="kw">int</span> recvcount, MPI_Datatype recvtype,
+              <span class="kw">int</span> source, MPI_Comm comm)
+
+<span class="cm">// Gather: root collects data from all; reverse of scatter</span>
+<span class="kw">int</span> <span class="fn">MPI_Gather</span>(<span class="kw">void</span> *sendbuf, <span class="kw">int</span> sendcount, MPI_Datatype sendtype,
+              <span class="kw">void</span> *recvbuf, <span class="kw">int</span> recvcount, MPI_Datatype recvtype,
+              <span class="kw">int</span> target, MPI_Comm comm)
+
+<span class="cm">// Allgather: all processes collect data from all others</span>
+<span class="kw">int</span> <span class="fn">MPI_Allgather</span>(<span class="kw">void</span> *sendbuf, <span class="kw">int</span> sendcount, MPI_Datatype sendtype,
+                 <span class="kw">void</span> *recvbuf, <span class="kw">int</span> recvcount, MPI_Datatype recvtype, MPI_Comm comm)
+
+<span class="cm">// Alltoall: each process sends different data to every other process</span>
+<span class="kw">int</span> <span class="fn">MPI_Alltoall</span>(<span class="kw">void</span> *sendbuf, <span class="kw">int</span> sendcount, MPI_Datatype sendtype,
+               <span class="kw">void</span> *recvbuf, <span class="kw">int</span> recvcount, MPI_Datatype recvtype, MPI_Comm comm)
+
+<span class="cm">// Scan: prefix-sums (process i gets reduction over processes 0..i)</span>
+<span class="kw">int</span> <span class="fn">MPI_Scan</span>(<span class="kw">void</span> *sendbuf, <span class="kw">void</span> *recvbuf, <span class="kw">int</span> count,
+            MPI_Datatype type, MPI_Op op, MPI_Comm comm)
+
+<span class="cm">// Barrier: all processes wait until everyone reaches this point</span>
+<span class="kw">int</span> <span class="fn">MPI_Barrier</span>(MPI_Comm comm)
+</div>
+
+<hr>
+
+<!-- ══════════════════════════════════════════════
+     §8  MORE COLLECTIVE EXAMPLES
+     ══════════════════════════════════════════════ -->
+<h2 id="s8"><span class="sec-num">8</span> Advanced Collective Examples</h2>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.7.1</span>
+    <span class="ex-title">Parallel Matrix-Vector Multiplication y = Ax</span>
+  </div>
+  <div class="ex-body">
+    <p>If A is m×n and x has n components: yᵢ = Σⱼ aᵢⱼ·xⱼ</p>
+    <h4>Serial code:</h4>
+<pre><code><span class="kw">for</span> (i = <span class="nm">0</span>; i &lt; m; i++) {
+    y[i] = <span class="nm">0.0</span>;
+    <span class="kw">for</span> (j = <span class="nm">0</span>; j &lt; n; j++)
+        y[i] += A[i*n + j] * x[j];
+}</code></pre>
+    <h4>Parallel: Scatter rows of A, Allgather x, compute local portion:</h4>
+<pre><code><span class="cm">// Process 0 generates A and distributes row-blocks via Scatter</span>
+<span class="kw">if</span> (my_rank == <span class="nm">0</span>) {
+    A = <span class="fn">malloc</span>(m * n * <span class="kw">sizeof</span>(<span class="kw">double</span>));
+    <span class="cm">/* fill A... */</span>
+    <span class="fn">MPI_Scatter</span>(A, local_m*n, MPI_DOUBLE, local_A, local_m*n, MPI_DOUBLE, <span class="nm">0</span>, comm);
+    <span class="fn">free</span>(A);
+} <span class="kw">else</span> {
+    <span class="fn">MPI_Scatter</span>(NULL, local_m*n, MPI_DOUBLE, local_A, local_m*n, MPI_DOUBLE, <span class="nm">0</span>, comm);
+}
+
+<span class="cm">// All processes need the FULL vector x — Allgather to assemble it</span>
+<span class="fn">MPI_Allgather</span>(local_x, local_n, MPI_DOUBLE, x, local_n, MPI_DOUBLE, comm);
+
+<span class="cm">// Each process computes its portion of y</span>
+<span class="kw">for</span> (local_i = <span class="nm">0</span>; local_i &lt; local_m; local_i++) {
+    local_y[local_i] = <span class="nm">0.0</span>;
+    <span class="kw">for</span> (j = <span class="nm">0</span>; j &lt; n; j++)
+        local_y[local_i] += local_A[local_i*n + j] * x[j];
+}</code></pre>
+  </div>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.7.2</span>
+    <span class="ex-title">MPI_Scatterv — distribute upper triangle of 4×4 matrix (unequal chunks)</span>
+  </div>
+  <div class="ex-body">
+    <p>4×4 matrix upper triangle: P0 gets row 0 (4 elems), P1 gets row 1 (3 elems), P2 gets 2, P3 gets 1.</p>
+    <div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Scatterv</span>(<span class="kw">void</span> *sendbuf, <span class="kw">int</span> *sendcounts, <span class="kw">int</span> *displs,
+               MPI_Datatype sendtype,
+               <span class="kw">void</span> *recvbuf, <span class="kw">int</span> recvcount, MPI_Datatype recvtype,
+               <span class="kw">int</span> source, MPI_Comm comm)
+    </div>
+<pre><code><span class="cm">// For N=4 matrix, 4 processes:</span>
+<span class="kw">int</span> sendcounts[<span class="nm">4</span>] = {<span class="nm">4</span>, <span class="nm">3</span>, <span class="nm">2</span>, <span class="nm">1</span>};        <span class="cm">// N - rank elements per process</span>
+<span class="kw">int</span> displs[<span class="nm">4</span>]     = {<span class="nm">0</span>, <span class="nm">4</span>, <span class="nm">8</span>, <span class="nm">12</span>};       <span class="cm">// N * rank offset</span>
+<span class="kw">int</span> recvcount = N - rank;               <span class="cm">// this process receives N-rank elements</span>
+
+<span class="fn">MPI_Scatterv</span>(matrix, sendcounts, displs, MPI_INT,
+             recvbuf, recvcount, MPI_INT, <span class="nm">0</span>, MPI_COMM_WORLD);</code></pre>
+    <div class="tip">Formulas: <code>sendcounts[i] = N − i</code>, <code>displs[i] = N × i</code>, <code>recvcount = N − rank</code></div>
+  </div>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.7.3</span>
+    <span class="ex-title">MPI_Alltoallv — variable all-to-all (3 processes)</span>
+  </div>
+  <div class="ex-body">
+<div class="fsig">
+<span class="fn">MPI_Alltoallv</span>(<span class="kw">void</span> *sendbuf, <span class="kw">int</span> *sendcounts, <span class="kw">int</span> *sdispls, MPI_Datatype sendtype,
+              <span class="kw">void</span> *recvbuf, <span class="kw">int</span> *recvcounts, <span class="kw">int</span> *rdispls, MPI_Datatype recvtype,
+              MPI_Comm comm)
+</div>
+    <p>Each process can send a different number of elements to each other process. The figure shows 3 processes exchanging different amounts — consult Figure 5.12/5.13 in lecture notes.</p>
+  </div>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.8.1</span>
+    <span class="ex-title">Ping-Pong — Process 0 pings Process 1 and awaits return ping</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">#include</span> <span class="st">"mpi.h"</span>
+<span class="kw">int</span> rank, dest, source, count, tag=<span class="nm">1</span>;
+<span class="kw">char</span> inmsg, outmsg = <span class="st">'x'</span>;
+MPI_Status Stat;
+
+<span class="fn">MPI_Init</span>(&amp;argc, &amp;argv);
+<span class="fn">MPI_Comm_rank</span>(MPI_COMM_WORLD, &amp;rank);
+
+<span class="kw">if</span> (rank == <span class="nm">0</span>) {
+    dest = <span class="nm">1</span>; source = <span class="nm">1</span>;
+    <span class="fn">MPI_Send</span>(&amp;outmsg, <span class="nm">1</span>, MPI_CHAR, dest, tag, MPI_COMM_WORLD);  <span class="cm">// send first</span>
+    <span class="fn">MPI_Recv</span>(&amp;inmsg, <span class="nm">1</span>, MPI_CHAR, source, tag, MPI_COMM_WORLD, &amp;Stat); <span class="cm">// then recv</span>
+} <span class="kw">else if</span> (rank == <span class="nm">1</span>) {
+    dest = <span class="nm">0</span>; source = <span class="nm">0</span>;
+    <span class="fn">MPI_Recv</span>(&amp;inmsg, <span class="nm">1</span>, MPI_CHAR, source, tag, MPI_COMM_WORLD, &amp;Stat); <span class="cm">// recv first!</span>
+    <span class="fn">MPI_Send</span>(&amp;outmsg, <span class="nm">1</span>, MPI_CHAR, dest, tag, MPI_COMM_WORLD);  <span class="cm">// then send</span>
+}
+<span class="fn">MPI_Get_count</span>(&amp;Stat, MPI_CHAR, &amp;count);
+<span class="fn">printf</span>(<span class="st">"Task %d: Received %d char(s) from task %d with tag %d\n"</span>,
+       rank, count, Stat.MPI_SOURCE, Stat.MPI_TAG);
+<span class="fn">MPI_Finalize</span>();</code></pre>
+    <p>Note how <code>MPI_Get_count</code> is used here to inspect the status of the received message.</p>
+  </div>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.8.2</span>
+    <span class="ex-title">MPI_Scatter rows of a 4×4 float array (Listing 5.18)</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">#define</span> SIZE 4
+<span class="kw">float</span> sendbuf[SIZE][SIZE] = { {<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>}, {<span class="nm">5</span>,<span class="nm">6</span>,<span class="nm">7</span>,<span class="nm">8</span>}, {<span class="nm">9</span>,<span class="nm">10</span>,<span class="nm">11</span>,<span class="nm">12</span>}, {<span class="nm">13</span>,<span class="nm">14</span>,<span class="nm">15</span>,<span class="nm">16</span>} };
+<span class="kw">float</span> recvbuf[SIZE];
+
+<span class="fn">MPI_Init</span>(&amp;argc, &amp;argv);
+<span class="fn">MPI_Comm_rank</span>(MPI_COMM_WORLD, &amp;rank);
+<span class="fn">MPI_Comm_size</span>(MPI_COMM_WORLD, &amp;numtasks);
+
+<span class="kw">if</span> (numtasks == SIZE) {
+    source = <span class="nm">1</span>;   sendcount = SIZE;   recvcount = SIZE;
+    <span class="cm">// source=1 means P1 is root (note: unusual choice, normally P0)</span>
+    <span class="fn">MPI_Scatter</span>(sendbuf, sendcount, MPI_FLOAT,
+                recvbuf, recvcount, MPI_FLOAT, source, MPI_COMM_WORLD);
+    <span class="fn">printf</span>(<span class="st">"rank=%d Results: %f %f %f %f\n"</span>, rank,
+           recvbuf[<span class="nm">0</span>], recvbuf[<span class="nm">1</span>], recvbuf[<span class="nm">2</span>], recvbuf[<span class="nm">3</span>]);
+}</code></pre>
+    <p>P1 distributes rows: P0 gets row 0 {1,2,3,4}, P1 gets row 1 {5,6,7,8}, P2 gets row 2 {9,10,11,12}, P3 gets row 3 {13,14,15,16}.</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════════════════════════
+     §9  SORTING ALGORITHMS
+     ══════════════════════════════════════════════ -->
+<h2 id="s9"><span class="sec-num">9</span> Parallel Sorting Algorithms</h2>
+
+<h3>Parallel Quicksort</h3>
+<div class="card card-blue">
+  <ol>
+    <li>Process 0 broadcasts initial pivot to all processes</li>
+    <li>Each process partitions its local data around the pivot</li>
+    <li>Each process in the upper half swaps its "large" elements with a partner in the lower half</li>
+    <li>Recurse on each half independently</li>
+    <li>Each process applies sequential quicksort to its local elements</li>
+  </ol>
+  <div class="warn" style="margin-top:8px">Limitation: <strong>Poor load balancing</strong> if pivot is not near the median — some processes may end up with far more data than others.</div>
+</div>
+
+<h3>Hyperquicksort (Fix for Parallel Quicksort)</h3>
+<div class="card card-green">
+  <p><strong>Key difference:</strong> sort locally first, then select <em>median</em> as pivot — guarantees better balance.</p>
+  <ol>
+    <li><strong>Sort</strong> all elements within each process locally first</li>
+    <li>Select the <strong>median</strong> element as pivot and broadcast it to all</li>
+    <li>Each process in upper half swaps "large" elements with partner in lower half</li>
+    <li>Recurse on each half</li>
+  </ol>
+</div>
+
+<h3>Odd-Even Transposition Sort</h3>
+<div class="card card-yellow">
+  <p>Sorts n elements in n phases (n must be even). Each phase: n/2 compare-exchange operations.</p>
+  <ul>
+    <li><strong>Even phases:</strong> compare-exchange pairs (a₀,a₁), (a₂,a₃), ..., (aₙ₋₂,aₙ₋₁)</li>
+    <li><strong>Odd phases:</strong> compare-exchange pairs (a₁,a₂), (a₃,a₄), ..., (aₙ₋₃,aₙ₋₂)</li>
+    <li>After n total phases, array is sorted. Sequential complexity: O(n²)</li>
+  </ul>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">SERIAL ALGORITHM — Listing 5.19</span>
+    <span class="ex-title">Odd-Even Transposition Sort (serial)</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">for</span> i = <span class="nm">0</span> to n-<span class="nm">1</span> do
+    <span class="kw">if</span> i is even then
+        <span class="kw">for</span> j = <span class="nm">0</span> to n/<span class="nm">2</span>-<span class="nm">1</span> do
+            compare-exchange(a[<span class="nm">2</span>*j], a[<span class="nm">2</span>*j+<span class="nm">1</span>]);   <span class="cm">// swap even/odd pairs</span>
+    <span class="kw">if</span> i is odd then
+        <span class="kw">for</span> j = <span class="nm">0</span> to n/<span class="nm">2</span>-<span class="nm">1</span> do
+            compare-exchange(a[<span class="nm">2</span>*j+<span class="nm">1</span>], a[<span class="nm">2</span>*j+<span class="nm">2</span>]);  <span class="cm">// swap odd/even pairs</span></code></pre>
+  </div>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">PARALLEL ALGORITHM — Listing 5.20</span>
+    <span class="ex-title">Odd-Even Transposition Sort (parallel, each process = one element)</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">void</span> oddevensort(<span class="kw">int</span> n) {
+    id = process's label;
+    <span class="kw">for</span> i=<span class="nm">0</span> to n-<span class="nm">1</span> do
+        <span class="kw">if</span> i is <span class="st">ODD</span> then
+            <span class="kw">if</span> id is <span class="st">ODD</span>:  compare-exchange-min(id, id+<span class="nm">1</span>)  <span class="cm">// keep smaller value</span>
+            <span class="kw">else</span>:          compare-exchange-max(id, id-<span class="nm">1</span>)  <span class="cm">// keep larger value</span>
+        <span class="kw">if</span> i is <span class="st">EVEN</span> then
+            <span class="kw">if</span> id is <span class="st">EVEN</span>: compare-exchange-min(id, id+<span class="nm">1</span>)
+            <span class="kw">else</span>:          compare-exchange-max(id, id-<span class="nm">1</span>)
+}</code></pre>
+    <p><strong>compare-exchange-min(id, partner):</strong> processes id and partner exchange — id keeps the minimum.</p>
+    <p><strong>compare-exchange-max(id, partner):</strong> id keeps the maximum.</p>
+  </div>
+</div>
+
+<h3>Parallel Bitonic Sort</h3>
+<div class="card card-purple">
+  <h4 style="margin-top:0">What is a Bitonic Sequence?</h4>
+  <p>A sequence that first <strong>increases then decreases</strong> (or any cyclic rotation of such a sequence).</p>
+  <ul>
+    <li>(1, 2, 4, 7, 6, 0) ← increases then decreases ✓</li>
+    <li>(8, 9, 2, 1, 0, 4) ← cyclic shift of (0, 4, 8, 9, 2, 1) ✓</li>
+    <li>(1, 5, 6, 9, 8, 7, 3, 0) ← bitonic ✓</li>
+  </ul>
+  <h4>Bitonic Split Property:</h4>
+  <p>Given bitonic sequence A of length n, split into two bitonic subsequences:</p>
+  <ul>
+    <li>Aₘᵢₙ = {min(a₀,aₙ/₂), min(a₁,aₙ/₂₊₁), …, min(aₙ/₂₋₁,aₙ₋₁)}</li>
+    <li>Aₘₐₓ = {max(a₀,aₙ/₂), max(a₁,aₙ/₂₊₁), …, max(aₙ/₂₋₁,aₙ₋₁)}</li>
+    <li>Every element of Aₘᵢₙ is less than every element in Aₘₐₓ</li>
+  </ul>
+  <p>Recurse on Aₘᵢₙ and Aₘₐₓ → sorted sequence. Network depth = Θ(log²n).</p>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE — Bitonic Split Table (Table 5.11)</span>
+    <span class="ex-title">Sorting A = (3,5,8,9,10,12,14,20,95,90,60,40,35,23,18,0) — already bitonic, n=16</span>
+  </div>
+  <div class="ex-body">
+    <table>
+      <tr><th>Stage</th><th colspan="16">Sequence (first 8 | last 8)</th></tr>
+      <tr><td>Original</td><td colspan="8">3 5 8 9 10 12 14 20</td><td colspan="8">95 90 60 40 35 23 18 0</td></tr>
+      <tr><td>After split 1</td><td colspan="8">3 5 8 9 10 12 14 <strong>0</strong></td><td colspan="8">95 90 60 40 35 23 18 <strong>20</strong></td></tr>
+      <tr><td>After split 2</td><td colspan="8">3 5 8 <strong>0</strong> 10 12 14 <strong>9</strong></td><td colspan="8">35 23 18 <strong>20</strong> 95 90 60 40</td></tr>
+      <tr><td>After split 3</td><td colspan="8">3 <strong>0</strong> 8 5 10 <strong>9</strong> 14 12</td><td colspan="8">18 20 35 23 60 40 95 90</td></tr>
+      <tr><td>After split 4 ✓</td><td colspan="8" style="color:var(--green)">0 3 5 8 9 10 12 14</td><td colspan="8" style="color:var(--green)">18 20 23 35 40 60 90 95</td></tr>
+    </table>
+    <p>log₂(16) = 4 splits needed. Each split has n/2 = 8 comparators working in parallel.</p>
+    <div class="tip">For MPI bitonic sort: assume both n (elements) and p (processes) are powers of 2. Divide elements among processes first. Each PE sorts local data inc/dec based on rank to create global bitonic sequence, then do bitonic splits.</div>
+    <p><strong>Comparator notation:</strong> ⊕BM[n] = increasing output (min goes to first output, max to second). ⊖BM[n] = decreasing output.</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════════════════════════
+     §10  DERIVED DATATYPES
+     ══════════════════════════════════════════════ -->
+<h2 id="s10"><span class="sec-num">10</span> MPI Derived Datatypes</h2>
+
+<h3>Why Use Derived Datatypes?</h3>
+<div class="card card-blue">
+  <ul>
+    <li>Communication latency is expensive — every MPI_Send call has overhead</li>
+    <li>Built-in MPI types only describe contiguous data in memory</li>
+    <li>Derived types let you describe non-contiguous or mixed-type data as a single entity</li>
+    <li>Benefits: fewer messages, more readable code, potential performance improvement</li>
+  </ul>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.9.1</span>
+    <span class="ex-title">Why 1000 small messages is inefficient</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">double</span> x[<span class="nm">1000</span>];
+<span class="cm">// ❌ BAD — 1000 separate messages, each with its own latency overhead!</span>
+<span class="kw">for</span> (i=<span class="nm">0</span>; i&lt;<span class="nm">1000</span>; i++) {
+    <span class="kw">if</span> (my_rank == <span class="nm">0</span>) <span class="fn">MPI_Send</span>(&amp;x[i], <span class="nm">1</span>, MPI_DOUBLE, <span class="nm">1</span>, <span class="nm">0</span>, comm);
+    <span class="kw">else</span>               <span class="fn">MPI_Recv</span>(&amp;x[i], <span class="nm">1</span>, MPI_DOUBLE, <span class="nm">0</span>, <span class="nm">0</span>, comm, &amp;status);
+}
+
+<span class="cm">// ✅ GOOD — 1 message, same data transferred!</span>
+<span class="kw">if</span> (my_rank == <span class="nm">0</span>) <span class="fn">MPI_Send</span>(&amp;x[<span class="nm">0</span>], <span class="nm">1000</span>, MPI_DOUBLE, <span class="nm">1</span>, <span class="nm">0</span>, comm);
+<span class="kw">else</span>               <span class="fn">MPI_Recv</span>(&amp;x[<span class="nm">0</span>], <span class="nm">1000</span>, MPI_DOUBLE, <span class="nm">0</span>, <span class="nm">0</span>, comm, &amp;status);</code></pre>
+  </div>
+</div>
+
+<h3>Typemap — Formal Definition</h3>
+<div class="card card-purple">
+  <p><strong>Typemap</strong> = { (type₀, disp₀), (type₁, disp₁), ..., (typeₙ₋₁, dispₙ₋₁) }</p>
+  <p>Example: <code>{(double, 0), (char, 8)}</code> = double at byte offset 0, char at byte offset 8.</p>
+  <p><strong>Extent:</strong> may be larger than sum of bytes needed (due to memory alignment padding). Example: on 8-byte-aligned machine, the above type has extent = 16 bytes (not 9).</p>
+</div>
+
+<h3>The 3-Step Workflow for Any Derived Type</h3>
+<div class="mnem">
+  <div class="mnem-title">🧠 Mnemonic — "CCF" (Create → Commit → Free)</div>
+  <div class="mnem-body">
+    <span class="big">C</span>reate the type (using one of the 4 constructors below)<br>
+    <span class="big">C</span>ommit: <code>MPI_Type_commit(&amp;newtype)</code> — MUST do before any communication!<br>
+    <span class="big">F</span>ree: <code>MPI_Type_free(&amp;newtype)</code> — release resources when done
+  </div>
+</div>
+
+<h3>The 4 Type Constructors</h3>
+<div class="mnem">
+  <div class="mnem-title">🧠 Mnemonic — "CVIS" (increasingly general)</div>
+  <div class="mnem-body">
+    <span class="big">C</span>ontiguous — same type, same spacing (trivial case)<br>
+    <span class="big">V</span>ector — same type, constant stride (rows and columns of 2D arrays)<br>
+    <span class="big">I</span>ndexed — same type, variable stride &amp; sizes (upper triangles)<br>
+    <span class="big">S</span>truct — mixed types, any layout (C structs)
+  </div>
+</div>
+
+<h4>1. Contiguous Type</h4>
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Type_contiguous</span>(<span class="kw">int</span> count, MPI_Datatype oldtype, MPI_Datatype *newtype)
+<span class="cm">// Creates a type = count consecutive copies of oldtype</span>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.9.2</span>
+    <span class="ex-title">Contiguous — send rows of a 4×4 float matrix</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">#define</span> SIZE 4
+<span class="kw">float</span> a[SIZE][SIZE] = {{<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>},{<span class="nm">5</span>,<span class="nm">6</span>,<span class="nm">7</span>,<span class="nm">8</span>},{<span class="nm">9</span>,<span class="nm">10</span>,<span class="nm">11</span>,<span class="nm">12</span>},{<span class="nm">13</span>,<span class="nm">14</span>,<span class="nm">15</span>,<span class="nm">16</span>}};
+<span class="kw">float</span> b[SIZE];
+MPI_Datatype rowtype;
+
+<span class="fn">MPI_Type_contiguous</span>(SIZE, MPI_FLOAT, &amp;rowtype);  <span class="cm">// 4 consecutive floats</span>
+<span class="fn">MPI_Type_commit</span>(&amp;rowtype);                        <span class="cm">// MUST commit before use</span>
+
+<span class="kw">if</span> (rank == <span class="nm">0</span>)
+    <span class="kw">for</span> (i=<span class="nm">0</span>; i &lt; numtasks; i++)
+        <span class="fn">MPI_Send</span>(&amp;a[i][<span class="nm">0</span>], <span class="nm">1</span>, rowtype, i, tag, MPI_COMM_WORLD);
+        <span class="cm">// sends row i (4 floats) to process i</span>
+<span class="fn">MPI_Recv</span>(b, SIZE, MPI_FLOAT, source, tag, MPI_COMM_WORLD, &amp;stat);
+
+<span class="fn">MPI_Type_free</span>(&amp;rowtype);   <span class="cm">// ALWAYS free when done</span></code></pre>
+    <p>Output: <code>rank=0 b=1.0 2.0 3.0 4.0 | rank=1 b=5.0 6.0 7.0 8.0</code> etc.</p>
+  </div>
+</div>
+
+<h4>2. Vector Type — for non-contiguous data with regular strides (columns!)</h4>
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Type_vector</span>(<span class="kw">int</span> count, <span class="kw">int</span> blocklength, <span class="kw">int</span> stride,
+                   MPI_Datatype oldtype, MPI_Datatype *newtype)
+<span class="cm">// count = number of blocks</span>
+<span class="cm">// blocklength = elements per block</span>
+<span class="cm">// stride = gap between block starts (in units of oldtype)</span>
+</div>
+
+<!-- SVG: vector type diagram -->
+<div class="diag">
+  <div class="diag-title">Figure 5.19 — MPI_Type_vector: selecting a COLUMN from a 4×4 matrix (stride = 4)</div>
+  <svg viewBox="0 0 500 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <!-- grid labels -->
+    <text x="70" y="12" fill="#8b949e" font-size="10" text-anchor="middle" font-family="monospace">4×4 Matrix in memory</text>
+    <!-- row 0 -->
+    <rect x="10"  y="18" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <text x="32"  y="34" fill="#8b949e" font-size="10" text-anchor="middle" font-family="monospace">[0][0]</text>
+    <rect x="58"  y="18" width="44" height="26" rx="3" fill="#1e2736" stroke="#58a6ff" stroke-width="2"/>
+    <text x="80"  y="34" fill="#58a6ff" font-size="10" text-anchor="middle" font-family="monospace">[0][1]</text>
+    <rect x="106" y="18" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <text x="128" y="34" fill="#8b949e" font-size="10" text-anchor="middle" font-family="monospace">[0][2]</text>
+    <rect x="154" y="18" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <text x="176" y="34" fill="#8b949e" font-size="10" text-anchor="middle" font-family="monospace">[0][3]</text>
+    <!-- row 1 -->
+    <rect x="10"  y="48" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <rect x="58"  y="48" width="44" height="26" rx="3" fill="#1e2736" stroke="#58a6ff" stroke-width="2"/>
+    <text x="80"  y="64" fill="#58a6ff" font-size="10" text-anchor="middle" font-family="monospace">[1][1]</text>
+    <rect x="106" y="48" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <rect x="154" y="48" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <!-- row 2 -->
+    <rect x="10"  y="78" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <rect x="58"  y="78" width="44" height="26" rx="3" fill="#1e2736" stroke="#58a6ff" stroke-width="2"/>
+    <text x="80"  y="94" fill="#58a6ff" font-size="10" text-anchor="middle" font-family="monospace">[2][1]</text>
+    <rect x="106" y="78" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <rect x="154" y="78" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <!-- row 3 -->
+    <rect x="10"  y="108" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <rect x="58"  y="108" width="44" height="26" rx="3" fill="#1e2736" stroke="#58a6ff" stroke-width="2"/>
+    <text x="80"  y="124" fill="#58a6ff" font-size="10" text-anchor="middle" font-family="monospace">[3][1]</text>
+    <rect x="106" y="108" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <rect x="154" y="108" width="44" height="26" rx="3" fill="#1e2736" stroke="#30363d"/>
+    <!-- stride arrows -->
+    <text x="58"  y="16"  fill="#e3b341" font-size="9" text-anchor="middle" font-family="monospace">start</text>
+    <line x1="80" y1="44" x2="80" y2="48" stroke="#e3b341" stroke-width="1" stroke-dasharray="2,1"/>
+    <text x="210" y="30" fill="#56d364" font-size="10" font-family="monospace">column 1</text>
+    <text x="210" y="44" fill="#56d364" font-size="10" font-family="monospace">= coltype</text>
+    <!-- code -->
+    <text x="210" y="70" fill="#79c0ff" font-size="10" font-family="monospace">MPI_Type_vector(</text>
+    <text x="210" y="84" fill="#79c0ff" font-size="10" font-family="monospace">  4,   ← count (4 rows)</text>
+    <text x="210" y="98" fill="#79c0ff" font-size="10" font-family="monospace">  1,   ← blocklength=1</text>
+    <text x="210" y="112" fill="#79c0ff" font-size="10" font-family="monospace">  4,   ← stride=4 (row width)</text>
+    <text x="210" y="126" fill="#79c0ff" font-size="10" font-family="monospace">  MPI_FLOAT, &amp;coltype)</text>
+  </svg>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.9.3</span>
+    <span class="ex-title">Vector Type — send columns of a 4×4 matrix (Listing 5.23)</span>
+  </div>
+  <div class="ex-body">
+<pre><code>MPI_Datatype coltype;
+<span class="cm">// count=4 (4 rows), blocklength=1 (1 element per row), stride=4 (jump a whole row)</span>
+<span class="fn">MPI_Type_vector</span>(SIZE, <span class="nm">1</span>, SIZE, MPI_FLOAT, &amp;coltype);
+<span class="fn">MPI_Type_commit</span>(&amp;coltype);
+
+<span class="kw">if</span> (rank == <span class="nm">0</span>) {
+    <span class="kw">for</span> (i=<span class="nm">0</span>; i &lt; numtasks; i++)
+        <span class="fn">MPI_Send</span>(&amp;a[<span class="nm">0</span>][i], <span class="nm">1</span>, coltype, i, tag, MPI_COMM_WORLD);
+        <span class="cm">// start at row 0 of column i: a[0][i]</span>
+}
+<span class="fn">MPI_Recv</span>(b, SIZE, MPI_FLOAT, source, tag, MPI_COMM_WORLD, &amp;stat);
+<span class="fn">MPI_Type_free</span>(&amp;coltype);</code></pre>
+
+    <div class="tip">Row vs Column: <br>
+    Row of ny×nx matrix: <code>MPI_Type_vector(nx, 1, 1, MPI_DOUBLE, &amp;rowType)</code> — stride=1, contiguous<br>
+    Column of ny×nx matrix: <code>MPI_Type_vector(ny, 1, nx, MPI_DOUBLE, &amp;colType)</code> — stride=nx (row width)</div>
+  </div>
+</div>
+
+<h4>3. Indexed Type — variable strides AND variable block sizes</h4>
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Type_indexed</span>(<span class="kw">int</span> count, <span class="kw">int</span> blocklens[], <span class="kw">int</span> indices[],
+                    MPI_Datatype oldtype, MPI_Datatype *newtype)
+<span class="cm">// indices[i] = displacement of block i in multiples of oldtype (not bytes)</span>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.9.4</span>
+    <span class="ex-title">Indexed Type — 5 blocks of varying sizes at non-uniform positions</span>
+  </div>
+  <div class="ex-body">
+<pre><code><span class="kw">int</span> blocklen[] = {<span class="nm">4</span>, <span class="nm">2</span>, <span class="nm">2</span>, <span class="nm">6</span>, <span class="nm">6</span>};   <span class="cm">// sizes of each block</span>
+<span class="kw">int</span> disp[]     = {<span class="nm">0</span>, <span class="nm">8</span>, <span class="nm">12</span>, <span class="nm">16</span>, <span class="nm">23</span>}; <span class="cm">// start index (in elements) of each block</span>
+MPI_Datatype mytype;
+<span class="fn">MPI_Type_indexed</span>(<span class="nm">5</span>, blocklen, disp, MPI_DOUBLE, &amp;mytype);
+<span class="fn">MPI_Type_commit</span>(&amp;mytype);
+<span class="cm">/* ... use mytype in communications ... */</span>
+<span class="fn">MPI_Type_free</span>(&amp;mytype);</code></pre>
+    <p>This selects: 4 doubles starting at position 0, then 2 at position 8, then 2 at 12, then 6 at 16, then 6 at 23. The blocks are non-contiguous and different sizes.</p>
+  </div>
+</div>
+
+<h4>4. Struct Type — the most general: different types at different offsets</h4>
+<div class="fsig">
+<span class="kw">int</span> <span class="fn">MPI_Type_create_struct</span>(<span class="kw">int</span> count,
+    <span class="kw">int</span> array_of_blocklengths[],    <span class="cm">// number of elements in each block</span>
+    MPI_Aint array_of_displacements[], <span class="cm">// byte offset of each block</span>
+    MPI_Datatype array_of_types[],  <span class="cm">// type of each block</span>
+    MPI_Datatype *new_type)
+
+<span class="cm">// To find byte addresses: use MPI_Get_address</span>
+<span class="kw">int</span> <span class="fn">MPI_Get_address</span>(<span class="kw">void</span> *location, MPI_Aint *address)
+<span class="cm">// MPI_Aint = integer type big enough to hold a memory address</span>
+</div>
+
+<div class="ex">
+  <div class="ex-head">
+    <span class="ex-badge">EXAMPLE 5.9.5 / 5.9.6 / 5.9.7</span>
+    <span class="ex-title">Struct Type — Moving Particles Between Processes (N-body simulation)</span>
+  </div>
+  <div class="ex-body">
+    <p><strong>Context:</strong> In N-body simulations, particles move between MPI processes based on spatial locality. We need to send a struct with mixed types (3 ints + 1 double).</p>
+<pre><code><span class="cm">// Example 5.9.5: The C struct</span>
+<span class="kw">typedef struct</span> {
+    <span class="kw">int</span> x, y, z;      <span class="cm">// spatial coordinates (3 ints)</span>
+    <span class="kw">double</span> mass;       <span class="cm">// physical mass (1 double)</span>
+} Particle;</code></pre>
+<pre><code><span class="cm">// Example 5.9.6: Build the MPI type (Listing 5.24)</span>
+<span class="kw">void</span> <span class="fn">Build_mpi_type</span>(<span class="kw">int</span> *x_p, <span class="kw">int</span> *y_p, <span class="kw">int</span> *z_p, <span class="kw">double</span> *mass_p,
+                   MPI_Datatype *particletype_p) {
+    <span class="kw">int</span>        array_of_blocklengths[<span class="nm">4</span>] = {<span class="nm">1</span>, <span class="nm">1</span>, <span class="nm">1</span>, <span class="nm">1</span>};
+    MPI_Datatype array_of_types[<span class="nm">4</span>]     = {MPI_INT, MPI_INT, MPI_INT, MPI_DOUBLE};
+    MPI_Aint   array_of_displacements[<span class="nm">4</span>] = {<span class="nm">0</span>};
+
+    <span class="cm">// Step 1: get actual memory addresses of each field</span>
+    <span class="fn">MPI_Get_address</span>(x_p,    &amp;array_of_displacements[<span class="nm">0</span>]);
+    <span class="fn">MPI_Get_address</span>(y_p,    &amp;array_of_displacements[<span class="nm">1</span>]);
+    <span class="fn">MPI_Get_address</span>(z_p,    &amp;array_of_displacements[<span class="nm">2</span>]);
+    <span class="fn">MPI_Get_address</span>(mass_p, &amp;array_of_displacements[<span class="nm">3</span>]);
+
+    <span class="cm">// Step 2: make displacements RELATIVE by subtracting base address</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">1</span>; i &lt;= <span class="nm">3</span>; i++)   <span class="cm">// NOTE: notes have i=3 to 0 which is a bug; should be i=1 to 3</span>
+        array_of_displacements[i] -= array_of_displacements[<span class="nm">0</span>];
+    array_of_displacements[<span class="nm">0</span>] = <span class="nm">0</span>;
+
+    <span class="cm">// Step 3: create the struct type</span>
+    <span class="fn">MPI_Type_create_struct</span>(<span class="nm">4</span>, array_of_blocklengths,
+                          array_of_displacements,
+                          array_of_types, particletype_p);
+    <span class="fn">MPI_Type_commit</span>(particletype_p);  <span class="cm">// COMMIT!</span>
+}</code></pre>
+<pre><code><span class="cm">// Example 5.9.7: Use the type (Listing 5.25)</span>
+Particle my_particle;
+MPI_Datatype particletype;
+
+<span class="fn">Build_mpi_type</span>(&amp;my_particle.x, &amp;my_particle.y, &amp;my_particle.z,
+               &amp;my_particle.mass, &amp;particletype);
+
+<span class="cm">/* process 0 does some computation with my_particle ... */</span>
+
+<span class="cm">// Broadcast the entire particle struct from P0 to all:</span>
+<span class="fn">MPI_Bcast</span>(&amp;my_particle, <span class="nm">1</span>, particletype, <span class="nm">0</span>, MPI_COMM_WORLD);
+
+<span class="fn">MPI_Type_free</span>(&amp;particletype);  <span class="cm">// FREE when done!</span></code></pre>
+  </div>
+</div>
+
+<h3>Derived Datatype Summary Table</h3>
+<table>
+  <tr><th>Constructor</th><th>Use For</th><th>Key Params</th><th>Memory Layout</th></tr>
+  <tr><td><code>Type_contiguous</code></td><td>n copies in a row</td><td>count, oldtype</td><td>Fully contiguous</td></tr>
+  <tr><td><code>Type_vector</code></td><td>Regular stride (rows/columns)</td><td>count, blocklength, stride, oldtype</td><td>Uniform gaps</td></tr>
+  <tr><td><code>Type_indexed</code></td><td>Irregular positions (upper triangle)</td><td>count, blocklens[], indices[], oldtype</td><td>Variable gaps</td></tr>
+  <tr><td><code>Type_create_struct</code></td><td>C struct / mixed types</td><td>count, blocklens[], displacements[], types[]</td><td>Any layout</td></tr>
+</table>
+
+<hr>
+
+<!-- SUMMARY -->
+<h2><span class="sec-num">★</span> Chapter Summary</h2>
+<div class="card card-green">
+  <table>
+    <tr><th>Topic</th><th>Key Points</th></tr>
+    <tr><td><strong>MPI Basics</strong></td><td>Library (not language), separate address spaces, 6 min functions: Init/Finalize/Size/Rank/Send/Recv</td></tr>
+    <tr><td><strong>Communicators</strong></td><td>MPI_COMM_WORLD = all processes; rank is per-communicator (0 to size-1)</td></tr>
+    <tr><td><strong>Blocking P2P</strong></td><td>MPI_Send returns when buffer safe; MPI_Recv waits for matching message (match: source+tag+type+comm)</td></tr>
+    <tr><td><strong>Deadlock</strong></td><td>Avoid circular Send-then-Recv; fix: stagger even/odd, or use MPI_Sendrecv</td></tr>
+    <tr><td><strong>Non-blocking</strong></td><td>MPI_Isend/Irecv return immediately; buffer NOT safe until MPI_Wait/Test completes</td></tr>
+    <tr><td><strong>Collective rules</strong></td><td>ALL procs must call; no tags (matched by call order); all blocking</td></tr>
+    <tr><td><strong>Collective ops</strong></td><td>Bcast(1→all), Reduce(all→1), Allreduce(all→all), Scatter, Gather, Allgather, Alltoall, Scan, Barrier</td></tr>
+    <tr><td><strong>Derived types</strong></td><td>Create-Commit-Free (CCF); CVIS hierarchy: Contiguous→Vector→Indexed→Struct</td></tr>
+    <tr><td><strong>Sorting</strong></td><td>Quicksort (poor balance), Hyperquicksort (sort then median pivot), Odd-Even (n phases, O(n²)), Bitonic (Θ(log²n) parallel)</td></tr>
+  </table>
+</div>
+
+</div>
+</body>
+</html>
